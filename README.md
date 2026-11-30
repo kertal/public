@@ -21,6 +21,7 @@ Some public stuff of kertal inc
 
 ## Italiano
 - [Unità 3 – A scuola (Vokabeltrainer)](./italiano-unita3-a-scuola.html)
+- [Controllo Unità 3 – A scuola (Probetest)](./italiano-unita3-probetest.html)
 
 ## Deutsch
 - [das oder dass? – Rechtschreibtrainer 9. Schulstufe](./deutsch-das-dass.html)
