@@ -1,0 +1,16 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//the-end-of-the-40s//DE
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:the-end-of-the-40s-20270110@kertal.github.io
+DTSTAMP:20261212T120000Z
+DTSTART:20270110T110000Z
+DTEND:20270110T140000Z
+SUMMARY:Das Ende der 40er Zone! – Geburtstagsbrunch
+LOCATION:Habibi & Hawara\, Platz der Sozialen Sicherheit 1\, 1030 Wien
+DESCRIPTION:Auf in die 50er! Mit Habibi\, Hawara und Familia! Tel. 0676 6713748
+URL:https://kertal.github.io/public/the-end-of-the-40s/
+END:VEVENT
+END:VCALENDAR
