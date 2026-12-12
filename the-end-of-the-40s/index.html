@@ -45,6 +45,8 @@
           navigator.clipboard.writeText(url).then(function () {
             link.textContent = 'Link kopiert';
             setTimeout(function () { link.textContent = 'Teilen'; }, 2000);
+          }).catch(function () {
+            prompt('Link kopieren:', url);
           });
         } else {
           prompt('Link kopieren:', url);
