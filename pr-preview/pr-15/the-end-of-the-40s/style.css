@@ -82,6 +82,20 @@ h1 {
   font: 400 16px/1.5 var(--detail-font);
 }
 .ask-box p { margin: 0 0 20px; }
+.ask-box input {
+  display: block;
+  width: 100%;
+  margin: 0 0 20px;
+  padding: 10px 12px;
+  border: 1px solid var(--ink);
+  border-radius: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit; /* 16px keeps iPhones from zooming in */
+  -webkit-appearance: none;
+  appearance: none;
+}
+.ask-box input[hidden] { display: none; }
 .ask-buttons { display: flex; justify-content: flex-end; gap: 12px; }
 .ask-buttons button {
   padding: 10px 16px;
