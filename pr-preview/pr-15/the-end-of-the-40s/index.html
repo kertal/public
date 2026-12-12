@@ -40,6 +40,7 @@
       var main = document.querySelector('.invitation');
       var busy = false;
       var arrestedBy = '';
+      var invitationAlt = main.querySelector('.photograph').alt;
 
       // The two faces of the page. The invitation is whatever the HTML above says.
       var pages = {
@@ -91,15 +92,30 @@
       // With wantsName it also shows a text field and hands the entered name to onYes.
       function ask(question, yesLabel, wantsName, onYes) {
         if (busy || document.querySelector('.ask')) return;
+        var opener = document.activeElement;
         var box = document.createElement('div');
         box.className = 'ask';
+        box.setAttribute('aria-labelledby', 'ask-question');
         box.setAttribute('role', 'dialog');
         box.setAttribute('aria-modal', 'true');
-        box.innerHTML = '<form class="ask-box"><p></p><input type="text" name="name" maxlength="40" autocomplete="given-name" aria-label="Dein Name" placeholder="Dein Name" hidden><div class="ask-buttons"><button type="button" data-no>Abbrechen</button><button type="submit" data-yes></button></div></form>';
+        box.innerHTML = '<form class="ask-box"><p id="ask-question"></p><input type="text" name="name" maxlength="40" autocomplete="given-name" aria-label="Dein Name" placeholder="Dein Name" hidden><div class="ask-buttons"><button type="button" data-no>Abbrechen</button><button type="submit" data-yes></button></div></form>';
         box.querySelector('p').textContent = question;
         box.querySelector('[data-yes]').textContent = yesLabel;
-        function close() { document.removeEventListener('keydown', onKey); box.parentNode.removeChild(box); }
-        function onKey(e) { if (e.key === 'Escape') close(); }
+        function close() {
+          document.removeEventListener('keydown', onKey);
+          box.parentNode.removeChild(box);
+          if (opener && opener.focus && document.body.contains(opener)) opener.focus();
+        }
+        function onKey(e) {
+          if (e.key === 'Escape') close();
+          if (e.key !== 'Tab') return;
+          // Keep the keyboard focus inside the box.
+          var stops = [].slice.call(box.querySelectorAll('input:not([hidden]), button'));
+          var first = stops[0], last = stops[stops.length - 1];
+          if (!box.contains(document.activeElement)) { e.preventDefault(); first.focus(); }
+          else if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+          else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+        }
         var input = box.querySelector('input');
         input.hidden = !wantsName;
         box.addEventListener('click', function (e) {
@@ -123,7 +139,10 @@
       function load(src, done) {
         var img = new Image();
         img.onload = function () { done(img); };
-        img.onerror = function () { if (src === 'photo.jpg') done(null); else load('photo.jpg', done); };
+        img.onerror = function () {
+          if (src === 'photo.jpg') done(null);
+          else load('photo.jpg', function (fallback) { if (fallback) fallback.isFallback = true; done(fallback); });
+        };
         img.src = src;
       }
 
@@ -206,7 +225,9 @@
           load(pages[to].photo, function (newPhoto) {
             function show() {
               main.innerHTML = pages[to].html;
-              if (newPhoto) main.querySelector('.photograph').src = newPhoto.src;
+              var el = main.querySelector('.photograph');
+              if (newPhoto) el.src = newPhoto.src;
+              if (newPhoto && newPhoto.isFallback) el.alt = invitationAlt; // describe the photo that is actually shown
               var by = main.querySelector('.by');
               if (by) by.textContent = arrestedBy;
             }
