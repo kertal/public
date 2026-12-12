@@ -55,3 +55,10 @@ h1 {
 }
 .details a:hover, .details a:focus-visible { color: var(--ink); }
 .details .actions { margin-top: 1.2em; }
+/* "Matthias verhaften": pieces of the page while it falls apart. */
+.destroyed, .destroyed body { overflow: hidden; }
+.destroyed a { pointer-events: none; }
+.shreds { position: relative; filter: grayscale(100%); }
+.shreds div { position: absolute; background-repeat: no-repeat; will-change: transform; }
+.word { display: inline-block; white-space: nowrap; }
+.letter { display: inline-block; will-change: transform; }
