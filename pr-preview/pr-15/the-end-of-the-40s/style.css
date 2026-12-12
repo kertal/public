@@ -55,10 +55,43 @@ h1 {
 }
 .details a:hover, .details a:focus-visible { color: var(--ink); }
 .details .actions { margin-top: 1.2em; }
-/* "Matthias verhaften": pieces of the page while it falls apart. */
-.destroyed, .destroyed body { overflow: hidden; }
-.destroyed a { pointer-events: none; }
-.shreds { position: relative; filter: grayscale(100%); }
-.shreds div { position: absolute; background-repeat: no-repeat; will-change: transform; }
+/* "Matthias verhaften": pieces of the page while it flies apart and back together. */
+.flying, .flying body { overflow: hidden; }
+.flying a { pointer-events: none; }
+.shreds { position: relative; filter: none; }
+.shreds div { position: absolute; background-repeat: no-repeat; }
 .word { display: inline-block; white-space: nowrap; }
-.letter { display: inline-block; will-change: transform; }
+.letter { display: inline-block; }
+/* Confirm box */
+.ask {
+  position: fixed;
+  inset: 0;
+  top: 0; right: 0; bottom: 0; left: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--gutter);
+  background: rgba(20, 20, 20, .45);
+}
+.ask-box {
+  max-width: 420px;
+  padding: 24px;
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 16px/1.5 var(--detail-font);
+}
+.ask-box p { margin: 0 0 20px; }
+.ask-buttons { display: flex; justify-content: flex-end; gap: 12px; }
+.ask-buttons button {
+  padding: 10px 16px;
+  border: 1px solid var(--ink);
+  border-radius: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.ask-buttons [data-yes] { background: var(--ink); color: var(--paper); }
