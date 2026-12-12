@@ -1,0 +1,52 @@
+/* Customize the design here. No external fonts or libraries required. */
+:root {
+  --paper: #fff;
+  --ink: #141414;
+  --muted: #454545;
+  --headline-font: 'Bodoni 72', Didot, 'Times New Roman', serif;
+  --detail-font: Helvetica, Arial, sans-serif;
+  --max-width: 720px;
+  --gutter: clamp(24px, 6vw, 72px);
+  --headline-size: clamp(24px, 7.5vw, 64px);
+  --photo-ratio: 4 / 5;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+}
+.invitation {
+  width: min(calc(100% - 2 * var(--gutter)), var(--max-width));
+  margin-inline: auto;
+  padding-block: clamp(32px, 6vw, 80px);
+}
+.photograph {
+  display: block;
+  width: 100%;
+  aspect-ratio: var(--photo-ratio);
+  object-fit: cover;
+  object-position: center;
+  filter: grayscale(100%);
+}
+h1 {
+  margin: clamp(24px, 4vw, 42px) 0 0;
+  font-family: var(--headline-font);
+  font-size: var(--headline-size);
+  font-weight: 400;
+  line-height: .96;
+  letter-spacing: -.045em;
+  white-space: nowrap;
+}
+.details {
+  margin-top: clamp(28px, 5vw, 52px);
+  font: 400 clamp(12px, 1.7vw, 15px)/1.8 var(--detail-font);
+  letter-spacing: .045em;
+  color: var(--muted);
+}
+.details p { margin: 0; }
+@media (max-width: 480px) {
+  .venue { display: block; }
+  .separator { display: none; }
+}
