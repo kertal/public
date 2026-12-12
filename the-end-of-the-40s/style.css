@@ -54,3 +54,4 @@ h1 {
   text-underline-offset: .25em;
 }
 .details a:hover, .details a:focus-visible { color: var(--ink); }
+.details .actions { margin-top: 1.2em; }
