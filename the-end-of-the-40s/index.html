@@ -33,72 +33,123 @@
       <p>Auf in die 50er! Mit Habibis, Haweras und Familia! Geburtstagsbrunch am <time datetime="2027-01-10T12:00:00+01:00">10.01.2027 um 12 Uhr</time> im <a href="https://habibi.at/">Habibi &amp; Hawara</a>, <a href="https://www.google.com/maps/search/?api=1&amp;query=Habibi+%26+Hawara%2C+Platz+der+Sozialen+Sicherheit+1%2C+1030+Wien">Platz der Sozialen Sicherheit 1, 1030 Wien (Karte)</a>. Matthias freut sich auf euer Kommen! Tel. <a href="tel:+436766713748">0676 6713748</a></p>
       <!-- Calendar and share links. event.ics holds the calendar entry (12–18 Uhr). -->
       <p class="actions"><a href="event.ics" download="das-ende-der-40er-zone.ics">Termin speichern</a> · <a id="share" href="#">Teilen</a></p>
-      <!-- "Matthias verhaften": swaps in arrested.jpg, then the page falls apart (see script below). -->
+      <!-- "Matthias verhaften": the page explodes and reassembles as the arrest notice (see script below). -->
       <p class="actions"><a id="arrest" href="#">Matthias verhaften</a></p>
     </footer>
   </main>
   <script>
-    // "Teilen": opens the device's own share sheet; where there is none, copies the link instead.
     (function () {
-      var link = document.getElementById('share');
-      var text = document.querySelector('h1').textContent + ' ' + document.querySelector('meta[name="description"]').content;
-      var url = location.href.split('#')[0];
-      link.addEventListener('click', function (e) {
-        e.preventDefault();
+      var main = document.querySelector('.invitation');
+      var busy = false;
+
+      // The two faces of the page. The invitation is whatever the HTML above says.
+      var pages = {
+        invitation: { html: main.innerHTML, photo: 'photo.jpg' },
+        arrested: {
+          photo: 'arrested.jpg',
+          html:
+            '<img class="photograph" src="arrested.jpg" alt="Matthias in Handschellen unter dem Verkehrsschild „Ende der 40er-Zone“">' +
+            '<h1>49-Jähriger verhaftet</h1>' +
+            '<footer class="details">' +
+            '<p>Die Geburtstagsparty kann leider nicht stattfinden: Der Mann ist mehr als 9 Jahre lang zu schnell in der 40er-Zone gefahren. Jetzt wird er verhaftet – auch, weil der Witz nicht gut ist.</p>' +
+            '<p class="actions"><a id="release" href="#">Verhaftung rückgängig machen</a></p>' +
+            '</footer>'
+        }
+      };
+
+      // One click handler for all links, so they keep working after the page is rebuilt.
+      document.addEventListener('click', function (e) {
+        var link = e.target.closest ? e.target.closest('a') : null;
+        if (!link) return;
+        if (link.id === 'share') { e.preventDefault(); share(link); }
+        if (link.id === 'arrest') {
+          e.preventDefault();
+          ask('Willst du wirklich Matthias verhaften? Er fährt seit mehreren Jahren zu schnell in der 40er-Zone.', 'Verhaften', function () { change('arrested'); });
+        }
+        if (link.id === 'release') { e.preventDefault(); change('invitation'); }
+      });
+
+      // "Teilen": opens the device's own share sheet; where there is none, copies the link instead.
+      function share(link) {
+        var text = 'Das Ende der 40er Zone! ' + document.querySelector('meta[name="description"]').content;
+        var url = location.href.split('#')[0];
         if (navigator.share) {
           navigator.share({ title: document.title, text: text, url: url }).catch(function () {});
         } else if (navigator.clipboard) {
           navigator.clipboard.writeText(url).then(function () {
             link.textContent = 'Link kopiert';
             setTimeout(function () { link.textContent = 'Teilen'; }, 2000);
-          }).catch(function () {
-            prompt('Link kopieren:', url);
-          });
+          }).catch(function () { prompt('Link kopieren:', url); });
         } else {
           prompt('Link kopieren:', url);
         }
-      });
-    })();
-  </script>
-  <script>
-    // "Matthias verhaften": after a confirm, the photo is replaced by arrested.jpg.
-    // DESTROY_AFTER_MS later the page falls apart: the photo is torn into pieces, the letters fly off, the page ends up white.
-    (function () {
-      var ARRESTED_PHOTO = 'arrested.jpg';
-      var ARRESTED_ALT = 'Matthias in Handschellen unter dem Verkehrsschild „Ende der 40er-Zone“';
-      var DESTROY_AFTER_MS = 60000;
-      var link = document.getElementById('arrest');
-      var photo = document.querySelector('.photograph');
-      var arrested = false;
+      }
 
-      link.addEventListener('click', function (e) {
-        e.preventDefault();
-        if (arrested) return;
-        if (!confirm('Willst du wirklich Matthias verhaften? Er fährt seit mehreren Jahren zu schnell in der 40er-Zone.')) return;
-        arrested = true;
-        link.textContent = 'Matthias wurde verhaftet';
-        var next = new Image();
-        next.onload = function () { photo.src = ARRESTED_PHOTO; photo.alt = ARRESTED_ALT; };
-        next.src = ARRESTED_PHOTO;
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-        setTimeout(destroy, DESTROY_AFTER_MS);
-      });
+      // Own confirm box instead of the browser's confirm(), which some phone browsers suppress.
+      function ask(question, yesLabel, onYes) {
+        if (busy || document.querySelector('.ask')) return;
+        var box = document.createElement('div');
+        box.className = 'ask';
+        box.setAttribute('role', 'dialog');
+        box.setAttribute('aria-modal', 'true');
+        box.innerHTML = '<div class="ask-box"><p></p><div class="ask-buttons"><button type="button" data-no>Abbrechen</button><button type="button" data-yes></button></div></div>';
+        box.querySelector('p').textContent = question;
+        box.querySelector('[data-yes]').textContent = yesLabel;
+        function close() { document.removeEventListener('keydown', onKey); box.parentNode.removeChild(box); }
+        function onKey(e) { if (e.key === 'Escape') close(); }
+        box.addEventListener('click', function (e) {
+          if (e.target === box || e.target.hasAttribute('data-no')) close();
+          if (e.target.hasAttribute('data-yes')) { close(); onYes(); }
+        });
+        document.addEventListener('keydown', onKey);
+        document.body.appendChild(box);
+        box.querySelector('[data-yes]').focus();
+      }
 
       function rand(min, max) { return min + Math.random() * (max - min); }
 
-      function fly(el, delay) {
-        el.animate([
-          { transform: 'none', opacity: 1 },
-          { transform: 'translate(' + rand(-90, 90) + 'vw,' + rand(-90, 90) + 'vh) rotate(' + rand(-720, 720) + 'deg) scale(' + rand(.3, 2.2) + ')', opacity: 0 }
-        ], { duration: rand(1800, 3600), delay: delay, easing: 'cubic-bezier(.5,0,.9,.4)', fill: 'forwards' });
+      // Load a photo first so its pieces can be drawn; falls back to photo.jpg if the file is missing.
+      function load(src, done) {
+        var img = new Image();
+        img.onload = function () { done(img); };
+        img.onerror = function () { if (src === 'photo.jpg') done(null); else load('photo.jpg', done); };
+        img.src = src;
       }
 
-      // Wrap every letter in its own element so it can fly off on its own.
-      function splitLetters(root) {
-        var letters = [];
-        var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-        var nodes = [];
-        while (walker.nextNode()) nodes.push(walker.currentNode);
+      // Replace the photo by a grid of pieces that each show their part of it.
+      function shred(photo) {
+        var el = main.querySelector('.photograph');
+        if (!photo || !el) return [];
+        var box = el.getBoundingClientRect();
+        var cols = 6, rows = 8;
+        var scale = Math.max(box.width / photo.naturalWidth, box.height / photo.naturalHeight);
+        var w = photo.naturalWidth * scale, h = photo.naturalHeight * scale;
+        var offX = (box.width - w) / 2, offY = (box.height - h) / 2;
+        var holder = document.createElement('div');
+        holder.className = 'photograph shreds';
+        var pieces = [];
+        for (var r = 0; r < rows; r++) {
+          for (var c = 0; c < cols; c++) {
+            var piece = document.createElement('div');
+            var x = c * box.width / cols, y = r * box.height / rows;
+            piece.style.cssText = 'left:' + x + 'px;top:' + y + 'px;width:' + (box.width / cols + .5) + 'px;height:' + (box.height / rows + .5) + 'px;' +
+              'background-image:url("' + photo.src + '");background-size:' + w + 'px ' + h + 'px;' +
+              'background-position:' + (offX - x) + 'px ' + (offY - y) + 'px;';
+            holder.appendChild(piece);
+            pieces.push(piece);
+          }
+        }
+        el.parentNode.replaceChild(holder, el);
+        return pieces;
+      }
+
+      // Wrap every letter in its own element so it can fly on its own.
+      function splitLetters() {
+        var letters = [], nodes = [];
+        [main.querySelector('h1'), main.querySelector('.details')].forEach(function (root) {
+          var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null, false);
+          while (walker.nextNode()) nodes.push(walker.currentNode);
+        });
         nodes.forEach(function (node) {
           var frag = document.createDocumentFragment();
           node.textContent.split(/(\s+)/).forEach(function (part) {
@@ -106,7 +157,7 @@
             if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(part)); return; }
             var word = document.createElement('span');
             word.className = 'word';
-            Array.from(part).forEach(function (ch) {
+            part.split('').forEach(function (ch) {
               var letter = document.createElement('span');
               letter.className = 'letter';
               letter.textContent = ch;
@@ -120,38 +171,47 @@
         return letters;
       }
 
-      // Replace the photo by a grid of pieces that each show their part of it.
-      function shred(img) {
-        var box = img.getBoundingClientRect();
-        var cols = 8, rows = 10;
-        var scale = Math.max(box.width / img.naturalWidth, box.height / img.naturalHeight) || 1;
-        var w = img.naturalWidth * scale, h = img.naturalHeight * scale;
-        var offX = (box.width - w) / 2, offY = (box.height - h) / 2;
-        var holder = document.createElement('div');
-        holder.className = 'photograph shreds';
-        var pieces = [];
-        for (var r = 0; r < rows; r++) {
-          for (var c = 0; c < cols; c++) {
-            var piece = document.createElement('div');
-            var x = c * box.width / cols, y = r * box.height / rows;
-            piece.style.cssText = 'left:' + x + 'px;top:' + y + 'px;width:' + (box.width / cols + .5) + 'px;height:' + (box.height / rows + .5) + 'px;' +
-              'background-image:url("' + (img.currentSrc || img.src) + '");background-size:' + w + 'px ' + h + 'px;' +
-              'background-position:' + (offX - x) + 'px ' + (offY - y) + 'px;';
-            holder.appendChild(piece);
-            pieces.push(piece);
-          }
-        }
-        img.parentNode.replaceChild(holder, img);
-        return pieces;
+      // Break the visible page into pieces and let them fly apart (out) or back together (in).
+      function fly(photo, direction) {
+        var parts = shred(photo).concat(splitLetters());
+        parts.forEach(function (el) {
+          var away = 'translate(' + rand(-80, 80) + 'vw,' + rand(-80, 80) + 'vh) rotate(' + rand(-540, 540) + 'deg) scale(' + rand(.4, 2) + ')';
+          var frames = [{ transform: 'translate(0,0) rotate(0deg) scale(1)', opacity: 1 }, { transform: away, opacity: 0 }];
+          if (direction === 'in') frames.reverse();
+          el.animate(frames, {
+            duration: rand(900, 1500), delay: rand(0, 400), fill: 'both',
+            easing: direction === 'in' ? 'cubic-bezier(.2,.7,.3,1)' : 'cubic-bezier(.6,0,.9,.4)'
+          });
+        });
       }
 
-      function destroy() {
-        var blank = function () { document.body.innerHTML = ''; };
-        if (!document.body.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) { blank(); return; }
-        document.documentElement.classList.add('destroyed');
-        var parts = shred(photo).concat(splitLetters(document.querySelector('h1')), splitLetters(document.querySelector('.details')));
-        parts.forEach(function (el) { fly(el, rand(0, 1500)); });
-        setTimeout(blank, 5400); // longest flight: 1500 ms delay + 3600 ms
+      // Explode the current page, then put the other one together out of the pieces.
+      function change(to) {
+        if (busy) return;
+        busy = true;
+        var from = to === 'arrested' ? 'invitation' : 'arrested';
+        var calm = !document.body.animate || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+        load(pages[from].photo, function (oldPhoto) {
+          load(pages[to].photo, function (newPhoto) {
+            function show() {
+              main.innerHTML = pages[to].html;
+              if (newPhoto) main.querySelector('.photograph').src = newPhoto.src;
+            }
+            if (calm) { show(); busy = false; return; }
+            window.scrollTo(0, 0);
+            document.documentElement.classList.add('flying');
+            fly(oldPhoto, 'out');
+            setTimeout(function () {
+              show();
+              fly(newPhoto, 'in');
+              setTimeout(function () {
+                show();
+                document.documentElement.classList.remove('flying');
+                busy = false;
+              }, 2000);
+            }, 2000);
+          });
+        });
       }
     })();
   </script>
