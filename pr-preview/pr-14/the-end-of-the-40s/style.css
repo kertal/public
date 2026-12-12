@@ -9,6 +9,7 @@
   --gutter: clamp(24px, 6vw, 72px);
   --headline-size: clamp(24px, 7.5vw, 64px);
   --photo-ratio: 4 / 5;
+  --gap: clamp(24px, 4.5vw, 44px); /* visible space image-headline and headline-text */
 }
 * { box-sizing: border-box; }
 body {
@@ -31,7 +32,7 @@ body {
   filter: grayscale(100%);
 }
 h1 {
-  margin: clamp(24px, 4vw, 42px) 0 0;
+  margin: calc(var(--gap) - .1em) 0 0; /* minus the empty space above the capitals */
   font-family: var(--headline-font);
   font-size: var(--headline-size);
   font-weight: 400;
@@ -40,7 +41,7 @@ h1 {
   white-space: nowrap;
 }
 .details {
-  margin-top: clamp(28px, 5vw, 52px);
+  margin-top: calc(var(--gap) - .14 * var(--headline-size) - .47em); /* minus space below headline and above first text line */
   font: 400 clamp(12px, 1.7vw, 15px)/1.8 var(--detail-font);
   letter-spacing: .045em;
   color: var(--muted);
