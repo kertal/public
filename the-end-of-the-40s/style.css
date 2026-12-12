@@ -46,6 +46,13 @@ h1 {
   color: var(--muted);
 }
 .details p { margin: 0; }
+.details a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: .25em;
+}
+.details a:hover, .details a:focus-visible { color: var(--ink); }
 @media (max-width: 480px) {
   .venue { display: block; }
   .separator { display: none; }
