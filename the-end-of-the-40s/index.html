@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fff">
+  <title>Das Ende der 40er Zone! — Geburtstagsbrunch</title>
+  <meta name="description" content="Auf in die 50er! Mit Habibi, Hawara und Familia! Geburtstagsbrunch am 10.01.2027 um 12 Uhr im Habibi &amp; Hawara, Wien.">
+  <link rel="canonical" href="https://kertal.github.io/public/the-end-of-the-40s/">
+  <!-- Link preview for WhatsApp, Signal, Facebook etc. The URLs must be absolute. -->
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://kertal.github.io/public/the-end-of-the-40s/">
+  <meta property="og:title" content="Das Ende der 40er Zone!">
+  <meta property="og:description" content="Auf in die 50er! Mit Habibi, Hawara und Familia! Geburtstagsbrunch am 10.01.2027 um 12 Uhr im Habibi &amp; Hawara, Wien.">
+  <meta property="og:image" content="https://kertal.github.io/public/the-end-of-the-40s/share.jpg">
+  <meta property="og:image:width" content="600">
+  <meta property="og:image:height" content="800">
+  <meta property="og:locale" content="de_AT">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="invitation">
+    <!-- Replace photo.jpg with your own photograph. -->
+    <img class="photograph" src="photo.jpg" alt="Ein Mann streckt die Arme zu einem Verkehrsschild „Ende der 40er-Zone“ empor">
+    <!-- Edit the headline and event details here. -->
+    <h1>Das Ende der 40er Zone!</h1>
+    <footer class="details">
+      <p>Auf in die 50er! Mit Habibi, Hawara und Familia! Geburtstagsbrunch am <time datetime="2027-01-10T12:00:00+01:00">10.01.2027 um 12 Uhr</time> im <a href="https://habibi.at/">Habibi &amp; Hawara</a>, <a href="https://www.google.com/maps/search/?api=1&amp;query=Habibi+%26+Hawara%2C+Platz+der+Sozialen+Sicherheit+1%2C+1030+Wien">Platz der Sozialen Sicherheit 1, 1030 Wien (Karte)</a>. Matthias freut sich auf euer Kommen! Tel. <a href="tel:+436766713748">0676 6713748</a></p>
+      <!-- Calendar and share links. event.ics holds the calendar entry (12–18 Uhr). -->
+      <p class="actions"><a href="event.ics" download="das-ende-der-40er-zone.ics">Termin speichern</a> · <a id="share" href="#">Teilen</a></p>
+    </footer>
+  </main>
+  <script>
+    // "Teilen": opens the device's own share sheet; where there is none, copies the link instead.
+    (function () {
+      var link = document.getElementById('share');
+      var text = document.querySelector('h1').textContent + ' ' + document.querySelector('meta[name="description"]').content;
+      var url = location.href.split('#')[0];
+      link.addEventListener('click', function (e) {
+        e.preventDefault();
+        if (navigator.share) {
+          navigator.share({ title: document.title, text: text, url: url }).catch(function () {});
+        } else if (navigator.clipboard) {
+          navigator.clipboard.writeText(url).then(function () {
+            link.textContent = 'Link kopiert';
+            setTimeout(function () { link.textContent = 'Teilen'; }, 2000);
+          }).catch(function () {
+            prompt('Link kopieren:', url);
+          });
+        } else {
+          prompt('Link kopieren:', url);
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
