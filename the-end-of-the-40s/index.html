@@ -41,6 +41,7 @@
     (function () {
       var main = document.querySelector('.invitation');
       var busy = false;
+      var arrestedBy = '';
 
       // The two faces of the page. The invitation is whatever the HTML above says.
       var pages = {
@@ -51,7 +52,7 @@
             '<img class="photograph" src="arrested.jpg" alt="Matthias in Handschellen unter dem Verkehrsschild „Ende der 40er-Zone“">' +
             '<h1>49-Jähriger verhaftet</h1>' +
             '<footer class="details">' +
-            '<p>Die Geburtstagsparty kann leider nicht stattfinden: Der Mann ist mehr als 9 Jahre lang zu schnell in der 40er-Zone gefahren. Jetzt wird er verhaftet – auch, weil der Witz nicht gut ist.</p>' +
+            '<p>Die Geburtstagsparty kann leider nicht stattfinden: <span class="by"></span> hat Matthias verhaften lassen. Der Mann ist mehr als 9 Jahre lang zu schnell in der 40er-Zone gefahren. Jetzt wird er verhaftet – auch, weil der Witz nicht gut ist.</p>' +
             '<p class="actions"><a id="release" href="#">Verhaftung rückgängig machen</a></p>' +
             '</footer>'
         }
@@ -64,7 +65,10 @@
         if (link.id === 'share') { e.preventDefault(); share(link); }
         if (link.id === 'arrest') {
           e.preventDefault();
-          ask('Willst du wirklich Matthias verhaften? Er fährt seit mehreren Jahren zu schnell in der 40er-Zone.', 'Verhaften', function () { change('arrested'); });
+          ask('Wer lässt Matthias hier verhaften?', 'Weiter', true, function (name) {
+            arrestedBy = name;
+            ask(name + ', willst du wirklich Matthias verhaften? Er fährt seit mehreren Jahren zu schnell in der 40er-Zone.', 'Verhaften', false, function () { change('arrested'); });
+          });
         }
         if (link.id === 'release') { e.preventDefault(); change('invitation'); }
       });
@@ -85,25 +89,34 @@
         }
       }
 
-      // Own confirm box instead of the browser's confirm(), which some phone browsers suppress.
-      function ask(question, yesLabel, onYes) {
+      // Own dialog box instead of the browser's confirm()/prompt(), which some phone browsers suppress.
+      // With wantsName it also shows a text field and hands the entered name to onYes.
+      function ask(question, yesLabel, wantsName, onYes) {
         if (busy || document.querySelector('.ask')) return;
         var box = document.createElement('div');
         box.className = 'ask';
         box.setAttribute('role', 'dialog');
         box.setAttribute('aria-modal', 'true');
-        box.innerHTML = '<div class="ask-box"><p></p><div class="ask-buttons"><button type="button" data-no>Abbrechen</button><button type="button" data-yes></button></div></div>';
+        box.innerHTML = '<form class="ask-box"><p></p><input type="text" name="name" maxlength="40" autocomplete="given-name" aria-label="Dein Name" placeholder="Dein Name" hidden><div class="ask-buttons"><button type="button" data-no>Abbrechen</button><button type="submit" data-yes></button></div></form>';
         box.querySelector('p').textContent = question;
         box.querySelector('[data-yes]').textContent = yesLabel;
         function close() { document.removeEventListener('keydown', onKey); box.parentNode.removeChild(box); }
         function onKey(e) { if (e.key === 'Escape') close(); }
+        var input = box.querySelector('input');
+        input.hidden = !wantsName;
         box.addEventListener('click', function (e) {
           if (e.target === box || e.target.hasAttribute('data-no')) close();
-          if (e.target.hasAttribute('data-yes')) { close(); onYes(); }
+        });
+        box.querySelector('form').addEventListener('submit', function (e) {
+          e.preventDefault();
+          var name = input.value.replace(/\s+/g, ' ').trim();
+          if (wantsName && !name) { input.focus(); return; }
+          close();
+          onYes(name);
         });
         document.addEventListener('keydown', onKey);
         document.body.appendChild(box);
-        box.querySelector('[data-yes]').focus();
+        (wantsName ? input : box.querySelector('[data-yes]')).focus();
       }
 
       function rand(min, max) { return min + Math.random() * (max - min); }
@@ -196,6 +209,8 @@
             function show() {
               main.innerHTML = pages[to].html;
               if (newPhoto) main.querySelector('.photograph').src = newPhoto.src;
+              var by = main.querySelector('.by');
+              if (by) by.textContent = arrestedBy;
             }
             if (calm) { show(); busy = false; return; }
             window.scrollTo(0, 0);
