@@ -23,6 +23,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="style.css">
   <script defer src="script.js"></script>
+  <script defer src="game.js"></script>
   <!-- GoatCounter: counts page views, and each arrest as the event "verhaftet" (no names). -->
   <script data-goatcounter="https://kertal.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
@@ -35,8 +36,8 @@
     <h1>Das Ende der 40er Zone!</h1>
     <div class="details">
       <p>Auf in die 50er! Mit Habibis, Haweras und Familia! Geburtstagsbrunch am <time datetime="2027-01-10T12:00:00+01:00">10.01.2027 um 12 Uhr</time> im <a href="https://habibi.at/">Habibi &amp; Hawara</a>, <a href="https://www.google.com/maps/search/?api=1&amp;query=Habibi+%26+Hawara%2C+Platz+der+Sozialen+Sicherheit+1%2C+1030+Wien">Platz der Sozialen Sicherheit 1, 1030 Wien (Karte)</a>. Matthias freut sich auf euer Kommen! Tel. <a href="tel:+436766713748">0676 6713748</a>, <a href="mailto:ankertal@gmail.com">ankertal@gmail.com</a></p>
-      <!-- Calendar download, share and arrest. event.ics holds the calendar entry (12–18 Uhr); "Verhaften" asks two questions, then the page explodes and reassembles as the arrest notice below. -->
-      <p class="actions"><a href="event.ics" download="das-ende-der-40er-zone.ics">Termin speichern</a><span aria-hidden="true"> · </span><button type="button" id="share">Teilen</button><span aria-hidden="true"> · </span><button type="button" class="alert" commandfor="who" command="show-modal">Verhaften</button></p>
+      <!-- Calendar download, share, arrest and game. event.ics holds the calendar entry (12–18 Uhr); "Verhaften" asks two questions, then the page explodes and reassembles as the arrest notice below; "Spielen" does the same with the game page. -->
+      <p class="actions"><a href="event.ics" download="das-ende-der-40er-zone.ics">Termin speichern</a><span aria-hidden="true"> · </span><button type="button" id="share">Teilen</button><span aria-hidden="true"> · </span><button type="button" class="alert" commandfor="who" command="show-modal">Verhaften</button><span aria-hidden="true"> · </span><button type="button" class="alert" id="play">Spielen</button></p>
     </div>
   </article>
   <!-- The arrest notice, shown instead of the invitation after "Verhaften". .by gets the name typed into the first question. -->
@@ -46,6 +47,22 @@
     <div class="details">
       <p>Wien. Kurz vor dem 50er! Die Geburtstagsparty in Gefahr: <span class="by"></span> ließ Matthias (49) eiskalt verhaften. Dieser raste mehr als 9 Jahre lang durch die 40er-Zone – ohne jede Reue! Jetzt klickten die Handschellen. Ein Ermittler: „Auch der Witz hier ist nicht gut. Und er verkleidet sich als 30 jähriger.“ Es gilt die Unschuldsvermutung.</p>
       <p class="actions"><button type="button" id="release">Na, woll ma net so sein, enthaften lassen</button></p>
+    </div>
+  </article>
+  <!-- The game, shown instead of the invitation after "Spielen". game.js draws it on the canvas from the pictures in game/. -->
+  <article class="page" id="game" hidden>
+    <div class="game-box">
+      <canvas class="photograph game-screen" id="game-screen" width="192" height="256" aria-label="Spiel: Matthias springt nach dem durchgestrichenen 40er-Schild"></canvas>
+      <div class="game-controls">
+        <button type="button" id="game-left" aria-label="Nach links">◀</button>
+        <button type="button" id="game-jump">Springen</button>
+        <button type="button" id="game-right" aria-label="Nach rechts">▶</button>
+      </div>
+    </div>
+    <h1>Fang die <s>40er</s>!</h1>
+    <div class="details">
+      <p>Spring mit erhobenen Händen und fang das <s>40er</s>-Schild, bevor die 25 Sekunden um sind. Dann beginnt die 50er Zone! Laufen mit ◀ ▶ oder den Pfeiltasten, springen mit „Springen“, Leertaste oder ↑, neu starten mit R.</p>
+      <p class="actions"><button type="button" id="game-restart">Neu starten</button><span aria-hidden="true"> · </span><button type="button" id="game-back">Zurück zur Einladung</button></p>
     </div>
   </article>
   </main>
