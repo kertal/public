@@ -7,18 +7,18 @@
   <title>Das Ende der 40er Zone! — Geburtstagsbrunch</title>
   <meta name="description" content="Ich freu mich! Auf in die 50er! Mit Habibis, Haweras und Familia! Geburtstagsbrunch am 10.01.2027 um 12 Uhr im Habibi &amp; Hawara, Wien.">
   <link rel="canonical" href="https://kertal.github.io/public/the-end-of-the-40s/">
-  <!-- Link preview for WhatsApp, Signal, Facebook etc. The image URL is pinned to a commit so it also works in PR previews; update it if share.jpg changes. -->
+  <!-- Link preview for WhatsApp, Signal, Facebook etc. The image is served from the published site; apps cache previews, so give share.jpg a new name if it changes. -->
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://kertal.github.io/public/the-end-of-the-40s/">
   <meta property="og:title" content="Das Ende der 40er Zone!">
   <meta property="og:description" content="Ich freu mich! Auf in die 50er! Mit Habibis, Haweras und Familia! Geburtstagsbrunch am 10.01.2027 um 12 Uhr im Habibi &amp; Hawara, Wien.">
-  <meta property="og:image" content="https://raw.githubusercontent.com/kertal/public/35165f3bc1e20cfb72ff5e8c6a58e049576f9421/the-end-of-the-40s/share.jpg">
-  <meta property="og:image:secure_url" content="https://raw.githubusercontent.com/kertal/public/35165f3bc1e20cfb72ff5e8c6a58e049576f9421/the-end-of-the-40s/share.jpg">
+  <meta property="og:image" content="https://kertal.github.io/public/the-end-of-the-40s/share.jpg">
+  <meta property="og:image:secure_url" content="https://kertal.github.io/public/the-end-of-the-40s/share.jpg">
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="1200">
   <meta property="og:image:alt" content="Ein Mann streckt die Arme zu einem Verkehrsschild „Ende der 40er-Zone“ empor. Foto: Polmanova">
-  <meta name="twitter:image" content="https://raw.githubusercontent.com/kertal/public/35165f3bc1e20cfb72ff5e8c6a58e049576f9421/the-end-of-the-40s/share.jpg">
+  <meta name="twitter:image" content="https://kertal.github.io/public/the-end-of-the-40s/share.jpg">
   <meta property="og:locale" content="de_AT">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="style.css">
@@ -41,24 +41,24 @@
   <!-- The arrest notice, shown instead of the invitation after "Verhaften". .by gets the name typed into the first question. -->
   <article class="page" id="arrested" hidden>
     <img class="photograph" src="arrested.jpg" alt="Matthias in Handschellen unter dem Verkehrsschild „Ende der 40er-Zone“">
-    <h1>49-Jähriger verhaftet</h1>
+    <h1>Agiler 49-Jähriger verhaftet</h1>
     <div class="details">
-      <p>Wien. Schock kurz vor dem 50er! Die Geburtstagsparty ist geplatzt: <span class="by"></span> ließ Matthias (49) eiskalt verhaften. Der Temposünder raste mehr als 9 Jahre lang durch die 40er-Zone – ohne jede Reue! Jetzt klickten die Handschellen. Ein Ermittler: „Auch der Witz war nicht gut.“ Es gilt die Unschuldsvermutung.</p>
-      <p class="actions"><button type="button" id="release">Verhaftung rückgängig machen</button></p>
+      <p>Wien. Kurz vor dem 50er! Die Geburtstagsparty in Gefahr: <span class="by"></span> ließ Matthias (49) eiskalt verhaften. Dieser raste mehr als 9 Jahre lang durch die 40er-Zone – ohne jede Reue! Jetzt klickten die Handschellen. Ein Ermittler: „Auch der Witz hier ist nicht gut. Und er verkleidet sich als 30 jähriger.“ Es gilt die Unschuldsvermutung.</p>
+      <p class="actions"><button type="button" id="release">Na, woll ma net so sein, enthaften lassen</button></p>
     </div>
   </article>
   </main>
   <!-- The two questions before the arrest. The browser opens and closes them and handles focus, Escape and the required name; "ok" is the returnValue of the confirming button. -->
   <dialog class="ask" id="who" aria-labelledby="who-q" closedby="any">
     <form method="dialog">
-      <label for="who-name" id="who-q">Wer lässt Matthias hier verhaften?</label>
-      <input id="who-name" name="name" required pattern=".*\S.*" maxlength="40" autocomplete="given-name" placeholder="Dein Name" autofocus>
+      <label for="who-name" id="who-q">Welcher Schurke, welche Schurkin lässt Matthias hier verhaften?</label>
+      <input id="who-name" name="name" required pattern=".*\S.*" maxlength="40" autocomplete="given-name" placeholder="Schurke/Schurkin" autofocus>
       <div class="ask-buttons"><button type="button" commandfor="who" command="close">Abbrechen</button><button value="ok">Weiter</button></div>
     </form>
   </dialog>
   <dialog class="ask" id="sure" aria-labelledby="sure-q" closedby="any">
     <form method="dialog">
-      <p id="sure-q"><span class="by"></span>, willst du wirklich Matthias verhaften? Er fährt seit mehreren Jahren zu schnell in der 40er-Zone.</p>
+      <p id="sure-q"><span class="by"></span>, willst du wirklich Matthias verhaften? Sein 9 Jahren rast er durch die 40er-Zone!</p>
       <div class="ask-buttons"><button type="button" commandfor="sure" command="close">Abbrechen</button><button value="ok" autofocus>Verhaften</button></div>
     </form>
   </dialog>
