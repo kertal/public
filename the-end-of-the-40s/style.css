@@ -197,3 +197,13 @@ h1 {
   appearance: none;
 }
 .countdown button:is(:hover, :focus-visible) { background: var(--ink); color: var(--paper); }
+/* Credits box */
+.ask h2 {
+  margin: 0 0 16px;
+  font: 400 32px/1 var(--headline-font);
+  letter-spacing: -.03em;
+}
+.credits { margin: 0 0 24px; }
+.credits dt { font-weight: 700; }
+.credits dd { margin: 0 0 12px; }
+.credits-note { font-size: 14px; color: var(--muted); }

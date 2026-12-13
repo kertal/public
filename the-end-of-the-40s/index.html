@@ -43,8 +43,8 @@
     <h1>Das Ende der 40er Zone!</h1>
     <div class="details">
       <p>Auf in die 50er! Mit Habibis, Haweras und Familia! Geburtstagsbrunch am <time datetime="2027-01-10T12:00:00+01:00">10.01.2027 ab 12 Uhr</time> im <a href="https://habibi.at/">Habibi &amp; Hawara</a>, <a href="https://www.google.com/maps/search/?api=1&amp;query=Habibi+%26+Hawara%2C+Platz+der+Sozialen+Sicherheit+1%2C+1030+Wien">Platz der Sozialen Sicherheit 1, 1030 Wien (Karte)</a>. Matthias freut sich auf euer Kommen! Tel. <a href="tel:+436766713748">0676 6713748</a>, <a href="mailto:ankertal@gmail.com">ankertal@gmail.com</a></p>
-      <!-- Calendar download, share, arrest and game. event.ics holds the calendar entry (12–18 Uhr); "Verhaften" asks two questions, then the page explodes and reassembles as the arrest notice below; "Spielen" does the same with the game page; "Countdown" swaps the photo for the milliseconds left until the brunch. -->
-      <p class="actions"><a href="event.ics" download="das-ende-der-40er-zone.ics">Termin speichern</a><span aria-hidden="true"> · </span><button type="button" id="share">Teilen</button><span aria-hidden="true"> · </span><button type="button" class="alert" commandfor="who" command="show-modal">Verhaften</button><span aria-hidden="true"> · </span><button type="button" class="alert" id="play">Spielen</button><span aria-hidden="true"> · </span><button type="button" id="countdown-link" aria-controls="countdown" aria-expanded="false">Countdown</button></p>
+      <!-- Calendar download, share, arrest and game. event.ics holds the calendar entry (12–18 Uhr); "Verhaften" asks two questions, then the page explodes and reassembles as the arrest notice below; "Spielen" does the same with the game page; "Countdown" swaps the photo for the milliseconds left until the brunch; "Credits" opens the credits box at the end. -->
+      <p class="actions"><a href="event.ics" download="das-ende-der-40er-zone.ics">Termin speichern</a><span aria-hidden="true"> · </span><button type="button" id="share">Teilen</button><span aria-hidden="true"> · </span><button type="button" class="alert" commandfor="who" command="show-modal">Verhaften</button><span aria-hidden="true"> · </span><button type="button" class="alert" id="play">Spielen</button><span aria-hidden="true"> · </span><button type="button" id="countdown-link" aria-controls="countdown" aria-expanded="false">Countdown</button><span aria-hidden="true"> · </span><button type="button" commandfor="credits" command="show-modal" lang="en">Credits</button></p>
     </div>
   </article>
   <!-- The arrest notice, shown instead of the invitation after "Verhaften". .by gets the name typed into the first question. -->
@@ -86,6 +86,20 @@
       <p id="sure-q"><span class="by"></span>, willst du wirklich Matthias verhaften? Seit 9 Jahren rast er durch die 40er-Zone!</p>
       <div class="ask-buttons"><button type="button" commandfor="sure" command="close">Abbrechen</button><button value="ok" autofocus>Verhaften</button></div>
     </form>
+  </dialog>
+  <!-- Credits, opened by the "Credits" link. -->
+  <dialog class="ask" id="credits" aria-labelledby="credits-title" closedby="any" lang="en">
+    <h2 id="credits-title">Website Crime Credits</h2>
+    <dl class="credits">
+      <dt>Polmanova</dt>
+      <dd>Photography and beloved partner in all sorts of crimes</dd>
+      <dt>Jeremias</dt>
+      <dd>Photo inspiration and cousin in all sorts of crimes</dd>
+      <dt>Claude</dt>
+      <dd>Any HTML, JavaScript and CSS crime</dd>
+    </dl>
+    <p class="credits-note">The data collected by this website is just for the childish amusement of Matthias.</p>
+    <div class="ask-buttons"><button type="button" commandfor="credits" command="close" autofocus>Close</button></div>
   </dialog>
 </body>
 </html>
