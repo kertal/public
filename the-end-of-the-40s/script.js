@@ -10,6 +10,7 @@
 
   const invitation = document.getElementById('invitation');
   const arrested = document.getElementById('arrested');
+  const game = document.getElementById('game');
   const askName = document.getElementById('who');
   const askSure = document.getElementById('sure');
   const nameInput = document.getElementById('who-name');
@@ -19,6 +20,8 @@
   askName.addEventListener('close', onNameClosed);
   askSure.addEventListener('close', onSureClosed);
   document.getElementById('release').addEventListener('click', () => changePage(arrested, invitation));
+  document.getElementById('play').addEventListener('click', () => changePage(invitation, game));
+  document.getElementById('game-back').addEventListener('click', () => changePage(game, invitation));
 
   // "Teilen": the device's own share sheet; where there is none, copy the link instead.
   async function share(event) {
@@ -143,8 +146,13 @@
     copy.inert = true;
     for (const el of [copy, ...copy.querySelectorAll('[id]')]) el.removeAttribute('id');
     page.after(copy);
+    // cloneNode leaves canvases blank: copy what is drawn on them (the game screen).
+    const canvases = copy.querySelectorAll('canvas');
+    page.querySelectorAll('canvas').forEach((canvas, i) => canvases[i].getContext('2d').drawImage(canvas, 0, 0));
 
-    const pieces = [...shredPhoto(page, copy), ...splitLetters(copy)];
+    // The game's ◀ Springen ▶ buttons fly as whole pieces.
+    const buttons = copy.querySelectorAll('.game-controls button');
+    const pieces = [...shredPhoto(page, copy), ...splitLetters(copy), ...buttons];
     const flights = pieces.map((piece) => {
       const away = `translate(${random(-80, 80)}vw, ${random(-80, 80)}vh) rotate(${random(-540, 540)}deg) scale(${random(0.4, 2)})`;
       const frames = [{ transform: 'none', opacity: 1 }, { transform: away, opacity: 0 }];
@@ -161,20 +169,24 @@
   }
 
   // Explode the current page, then put the other one together out of the pieces.
+  // The pages hear "pageclose" when they go and "pageopen" once they are shown (game.js starts and stops on these).
   async function changePage(from, to) {
     if (isChanging) return;
     from.hidden = true;
+    from.dispatchEvent(new Event('pageclose'));
+    scrollTo(0, 0);
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
       to.hidden = false;
+      to.dispatchEvent(new Event('pageopen'));
       return;
     }
     isChanging = true;
-    scrollTo(0, 0);
     document.documentElement.classList.add('flying');
     await fly(from, 'out');
     await fly(to, 'in');
     to.hidden = false;
     document.documentElement.classList.remove('flying');
     isChanging = false;
+    to.dispatchEvent(new Event('pageopen'));
   }
 }
