@@ -69,8 +69,19 @@
       if (endedAgo < RESTART_LOCK_S) return;
       reset();
     }
-    if (state === 'title') state = 'play';
+    if (state === 'title') startRound();
     if (onGround()) player.vy = JUMP_VELOCITY;
+  }
+
+  // GoatCounter events: "spiel gestartet" for every round, then "level-50" (every win) and
+  // "gewonnen nach <n> Sekunden", or "spiel verloren". Skipped if GoatCounter is blocked or not loaded yet.
+  function countEvent(name) {
+    window.goatcounter?.count?.({ path: name, title: name, event: true });
+  }
+
+  function startRound() {
+    state = 'play';
+    countEvent('spiel gestartet');
   }
 
   function end(result) {
@@ -114,10 +125,12 @@
     if (!onGround() && overlaps(hands, target)) {
       score = WIN_SCORE + Math.ceil(timeLeft) * BONUS_PER_SECOND;
       end('won');
-      // Counts the win in GoatCounter. Skipped if GoatCounter is blocked.
-      window.goatcounter?.count?.({ path: 'level-50', title: 'Level 50 freigeschaltet', event: true });
+      const seconds = Math.max(1, Math.round(TIME_LIMIT - timeLeft)); // whole seconds, so wins group together
+      countEvent('level-50');
+      countEvent(`gewonnen nach ${seconds} ${seconds === 1 ? 'Sekunde' : 'Sekunden'}`);
     } else if (timeLeft === 0) {
       end('lost');
+      countEvent('spiel verloren');
     }
   }
 
@@ -233,7 +246,7 @@
   // On-screen buttons: hold the arrows, tap jump; both at once works with two fingers.
   function holdButton(button, direction) {
     button.addEventListener('pointerdown', (event) => {
-      if (state === 'title') state = 'play';
+      if (state === 'title') startRound();
       if (state !== 'play') return;
       held[direction] = true;
       button.setPointerCapture(event.pointerId);
