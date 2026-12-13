@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fff">
+  <title>Das Ende der 40er Zone! — Geburtstagsbrunch</title>
+  <meta name="description" content="Ich freu mich! Auf in die 50er! Mit Habibis, Haweras und Familia! Geburtstagsbrunch am 10.01.2027 ab 12 Uhr im Habibi &amp; Hawara, Wien.">
+  <link rel="canonical" href="https://kertal.github.io/public/the-end-of-the-40s/">
+  <!-- Link preview for WhatsApp, Signal, Facebook etc. The image is served from the published site; apps cache previews, so give share.jpg a new name if it changes. -->
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://kertal.github.io/public/the-end-of-the-40s/">
+  <meta property="og:title" content="Das Ende der 40er Zone!">
+  <meta property="og:description" content="Ich freu mich! Auf in die 50er! Mit Habibis, Haweras und Familia! Geburtstagsbrunch am 10.01.2027 ab 12 Uhr im Habibi &amp; Hawara, Wien.">
+  <meta property="og:image" content="https://kertal.github.io/public/the-end-of-the-40s/share.jpg">
+  <meta property="og:image:secure_url" content="https://kertal.github.io/public/the-end-of-the-40s/share.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="1200">
+  <meta property="og:image:alt" content="Ein Mann streckt die Arme zu einem Verkehrsschild „Ende der 40er-Zone“ empor. Foto: Polmanova">
+  <meta name="twitter:image" content="https://kertal.github.io/public/the-end-of-the-40s/share.jpg">
+  <meta property="og:locale" content="de_AT">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="style.css">
+  <!-- Retro styles, chosen in the "Stil" menu at the bottom. -->
+  <link rel="stylesheet" href="themes.css">
+  <script>
+    // Apply the style chosen earlier (or ?style=... in the address) before the page is drawn.
+    (function () {
+      var names = ['pascal', 'nes', 'winamp', 'win95', 'terminal'];
+      var wanted = (location.search.match(/[?&]style=([a-z0-9]+)/) || [])[1];
+      try { wanted = wanted || localStorage.getItem('style'); } catch (e) {}
+      if (names.indexOf(wanted) !== -1) document.documentElement.setAttribute('data-theme', wanted);
+    })();
+  </script>
+  <script defer src="script.js"></script>
+  <script defer src="game.js"></script>
+  <!-- GoatCounter: counts page views; each arrest as the events "verhaftet" and "verhaftet von <name>", a cancelled one as "fast verhaftet von <name>" (the name typed into the first question); each game round as "spiel gestartet", then "level-50" and "gewonnen nach <n> Sekunden", or "spiel verloren". -->
+  <script data-goatcounter="https://kertal.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+  <main>
+  <article class="page" id="invitation">
+    <!-- Replace photo.jpg with your own photograph. -->
+    <img class="photograph" src="photo.jpg" alt="Ein Mann streckt die Arme zu einem Verkehrsschild „Ende der 40er-Zone“ empor. Foto: Polmanova">
+    <!-- Shown instead of the photo after "Countdown"; script.js fills in the time left. -->
+    <div class="countdown" id="countdown" hidden>
+      <p>Noch</p>
+      <p class="countdown-value" id="countdown-value"></p>
+      <p id="countdown-unit">Millisekunden bis zum Brunch</p>
+      <button type="button" id="countdown-convert">Umrechnen</button>
+    </div>
+    <!-- Edit the headline and event details here. -->
+    <h1>Das Ende der 40er Zone!</h1>
+    <div class="details">
+      <p>Auf in die 50er! Mit Habibis, Haweras und Familia! Geburtstagsbrunch am <time datetime="2027-01-10T12:00:00+01:00">10.01.2027 ab 12 Uhr</time> im <a href="https://habibi.at/">Habibi &amp; Hawara</a>, <a href="https://www.google.com/maps/search/?api=1&amp;query=Habibi+%26+Hawara%2C+Platz+der+Sozialen+Sicherheit+1%2C+1030+Wien">Platz der Sozialen Sicherheit 1, 1030 Wien (Karte)</a>. Matthias freut sich auf euer Kommen! Tel. <a href="tel:+436766713748">0676 6713748</a>, <a href="mailto:ankertal@gmail.com">ankertal@gmail.com</a></p>
+      <!-- Calendar download, share, arrest and game. event.ics holds the calendar entry (12–18 Uhr); "Verhaften" asks two questions, then the page explodes and reassembles as the arrest notice below; "Spielen" does the same with the game page; "Countdown" swaps the photo for the milliseconds left until the brunch; "Credits" opens the credits box at the end. -->
+      <p class="actions"><a href="event.ics" download="das-ende-der-40er-zone.ics">Termin speichern</a><span aria-hidden="true"> · </span><button type="button" id="share">Teilen</button><span aria-hidden="true"> · </span><button type="button" class="alert" commandfor="who" command="show-modal">Verhaften</button><span aria-hidden="true"> · </span><button type="button" class="alert" id="play">Spielen</button><span aria-hidden="true"> · </span><button type="button" id="countdown-link" aria-controls="countdown" aria-expanded="false">Countdown</button><span aria-hidden="true"> · </span><button type="button" commandfor="credits" command="show-modal" lang="en">Credits</button></p>
+    </div>
+  </article>
+  <!-- The arrest notice, shown instead of the invitation after "Verhaften". .by gets the name typed into the first question. -->
+  <article class="page" id="arrested" hidden>
+    <img class="photograph" src="arrested.jpg" alt="Matthias in Handschellen unter dem Verkehrsschild „Ende der 40er-Zone“">
+    <h1>Agiler 49-Jähriger verhaftet</h1>
+    <div class="details">
+      <p>Wien. Kurz vor dem 50er! Die Geburtstagsparty in Gefahr: <span class="by"></span> ließ Matthias (49) eiskalt verhaften. Dieser raste mehr als 9 Jahre lang durch die 40er-Zone – ohne jede Reue! Jetzt klickten die Handschellen. Ein Ermittler: „Auch der Witz hier ist nicht gut. Das AI Bild ist schirch. Und er verkleidet sich als 30 jähriger.“ Es gilt die Unschuldsvermutung.</p>
+      <p class="actions"><button type="button" id="release">Na, woll ma net so sein, enthaften lassen</button></p>
+    </div>
+  </article>
+  <!-- The game, shown instead of the invitation after "Spielen". game.js draws it on the canvas from the pictures in game/. -->
+  <article class="page" id="game" hidden>
+    <div class="game-box">
+      <canvas class="photograph game-screen" id="game-screen" width="192" height="256" aria-label="Spiel: Matthias springt nach dem durchgestrichenen 40er-Schild"></canvas>
+      <div class="game-controls">
+        <button type="button" id="game-left" aria-label="Nach links">◀</button>
+        <button type="button" id="game-jump">Springen</button>
+        <button type="button" id="game-right" aria-label="Nach rechts">▶</button>
+      </div>
+    </div>
+    <h1>Fang die <s>40er</s>!</h1>
+    <div class="details">
+      <p>Spring mit erhobenen Händen und fang das <s>40er</s>-Schild, bevor die 25 Sekunden um sind. Dann beginnt die 50er Zone! Laufen mit ◀ ▶ oder den Pfeiltasten, springen mit „Springen“, Leertaste oder ↑, neu starten mit R.</p>
+      <p class="actions"><button type="button" id="game-restart">Neu starten</button><span aria-hidden="true"> · </span><button type="button" id="game-back">Zurück zur Einladung</button></p>
+    </div>
+  </article>
+  </main>
+  <!-- Style menu: each option is a block in themes.css. -->
+  <nav class="styles">
+    <label>Stil
+      <select id="style">
+        <option value="">Standard</option>
+        <option value="pascal">Turbo Pascal</option>
+        <option value="nes">8-Bit-Konsole</option>
+        <option value="winamp">Winamp</option>
+        <option value="win95">Windows 95</option>
+        <option value="terminal">Terminal</option>
+      </select>
+    </label>
+  </nav>
+  <!-- The two questions before the arrest. The browser opens and closes them and handles focus, Escape and the required name; "ok" is the returnValue of the confirming button. -->
+  <dialog class="ask" id="who" aria-labelledby="who-q" closedby="any">
+    <form method="dialog">
+      <label for="who-name" id="who-q">Welcher Schurke, welche Schurkin lässt Matthias hier verhaften?</label>
+      <input id="who-name" name="name" required pattern=".*\S.*" maxlength="40" autocomplete="given-name" placeholder="Schurke/Schurkin" autofocus>
+      <div class="ask-buttons"><button type="button" commandfor="who" command="close">Abbrechen</button><button value="ok">Weiter</button></div>
+    </form>
+  </dialog>
+  <dialog class="ask" id="sure" aria-labelledby="sure-q" closedby="any">
+    <form method="dialog">
+      <p id="sure-q"><span class="by"></span>, willst du wirklich Matthias verhaften? Seit 9 Jahren rast er durch die 40er-Zone!</p>
+      <div class="ask-buttons"><button type="button" commandfor="sure" command="close">Abbrechen</button><button value="ok" autofocus>Verhaften</button></div>
+    </form>
+  </dialog>
+  <!-- Credits, opened by the "Credits" link. -->
+  <dialog class="ask" id="credits" aria-labelledby="credits-title" closedby="any" lang="en">
+    <h2 id="credits-title">Website Crime Credits</h2>
+    <dl class="credits">
+      <dt>Polmanova</dt>
+      <dd>Photography and beloved partner in all sorts of crimes</dd>
+      <dt>Jeremias</dt>
+      <dd>Photo inspiration and cousin in all sorts of crimes</dd>
+      <dt>Claude</dt>
+      <dd>Any HTML, JavaScript and CSS crime</dd>
+    </dl>
+    <p class="credits-note">The data collected by this website is just for the childish amusement of Matthias.</p>
+    <div class="ask-buttons"><button type="button" commandfor="credits" command="close" autofocus>Close</button></div>
+  </dialog>
+</body>
+</html>

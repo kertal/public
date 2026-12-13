@@ -1,0 +1,1169 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#58cc02">
+<title>Controllo Unità 3 – A scuola · Probetest</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --green:#58cc02; --green-d:#58a700; --green-bg:#d7ffb8; --green-t:#58a700;
+    --yellow:#ffc800; --yellow-d:#e5a800; --yellow-bg:#fff4c2; --yellow-t:#b07d00;
+    --red:#ff4b4b; --red-d:#ea2b2b; --red-bg:#ffdfe0; --red-t:#ea2b2b;
+    --blue:#1cb0f6; --blue-d:#1899d6;
+    --ink:#3c3c3c; --muted:#777; --line:#e5e5e5; --bg:#fff; --soft:#f7f7f7;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:Nunito,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  body{display:flex;justify-content:center}
+  .app{width:100%;max-width:600px;min-height:100dvh;display:flex;flex-direction:column;position:relative}
+  .screen{display:none;flex:1;flex-direction:column;padding:16px 18px calc(16px + env(safe-area-inset-bottom))}
+  .screen.active{display:flex}
+  h1{font-size:26px;font-weight:900;margin:8px 0 2px}
+  h2{font-size:22px;font-weight:900;margin:0 0 14px}
+  .sub{color:var(--muted);font-weight:700;margin:0 0 18px}
+
+  /* Buttons */
+  .btn{appearance:none;border:none;border-radius:16px;font:inherit;font-weight:800;font-size:16px;letter-spacing:.8px;text-transform:uppercase;
+       padding:14px 18px;cursor:pointer;width:100%;color:#fff;background:var(--green);box-shadow:0 4px 0 var(--green-d);transition:transform .05s,filter .15s}
+  .btn:active{transform:translateY(4px);box-shadow:0 0 0 transparent}
+  .btn:disabled{background:var(--line);color:#afafaf;box-shadow:0 4px 0 #d0d0d0;cursor:default}
+  .btn.ghost{background:#fff;color:var(--muted);border:2px solid var(--line);box-shadow:0 4px 0 var(--line)}
+  .btn.blue{background:var(--blue);box-shadow:0 4px 0 var(--blue-d)}
+  .btn.yellow{background:var(--yellow);box-shadow:0 4px 0 var(--yellow-d)}
+  .btn.red{background:var(--red);box-shadow:0 4px 0 var(--red-d)}
+
+  /* Home */
+  .hero{display:flex;align-items:center;gap:14px;margin-bottom:6px}
+  .owl{font-size:52px;line-height:1}
+  .group{margin:14px 0}
+  .label{font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:8px}
+  .opts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .opts.two{grid-template-columns:repeat(2,1fr)}
+  .opt{border:2px solid var(--line);border-bottom-width:4px;border-radius:14px;padding:12px 6px;text-align:center;font-weight:800;cursor:pointer;background:#fff;user-select:none;font-size:15px;font-family:inherit;color:var(--ink);width:100%}
+  .opt:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+  .opt small{display:block;font-weight:700;color:var(--muted);font-size:12px;margin-top:2px}
+  .opt.sel{border-color:#84d8ff;background:#ddf4ff;color:var(--blue-d)}
+  .opt.sel small{color:var(--blue-d)}
+  .stats{display:flex;gap:10px;margin:6px 0 4px}
+  .stat{flex:1;border:2px solid var(--line);border-radius:14px;padding:10px;text-align:center}
+  .stat b{display:block;font-size:22px;font-weight:900}
+  .stat span{font-size:12px;color:var(--muted);font-weight:800;text-transform:uppercase}
+  .spacer{flex:1}
+  .home-actions{display:grid;gap:12px;margin-top:18px}
+  .link{background:none;border:none;color:var(--blue);font:inherit;font-weight:800;cursor:pointer;padding:10px;text-transform:uppercase;letter-spacing:.8px;font-size:14px}
+
+  /* Lesson top bar */
+  .topbar{display:flex;align-items:center;gap:12px;margin-bottom:22px}
+  .x{background:none;border:none;font-size:26px;color:#afafaf;cursor:pointer;padding:4px 6px;line-height:1}
+  .bar{flex:1;height:16px;background:var(--line);border-radius:10px;overflow:hidden}
+  .bar>i{display:block;height:100%;width:0;background:var(--green);border-radius:10px;transition:width .4s;
+         background-image:linear-gradient(to bottom,rgba(255,255,255,.35) 0 30%,transparent 30%)}
+  .streak{font-weight:900;color:#ff9600;min-width:46px;text-align:right}
+  .streak.dim{color:#cfcfcf}
+
+  .prompt-label{font-size:20px;font-weight:900;margin:0 0 16px}
+  .card{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+  .speak{flex:none;width:52px;height:52px;border-radius:14px;border:none;background:var(--blue);box-shadow:0 4px 0 var(--blue-d);color:#fff;font-size:22px;cursor:pointer}
+  .speak:active{transform:translateY(4px);box-shadow:none}
+  .bubble{position:relative;border:2px solid var(--line);border-radius:16px;padding:14px 16px;font-size:24px;font-weight:800;flex:1;word-break:break-word}
+  .bubble .flag{font-size:13px;color:var(--muted);font-weight:800;display:block;margin-bottom:2px;text-transform:uppercase;letter-spacing:.8px}
+  .hint{font-size:13px;color:var(--muted);font-weight:700;margin-top:4px}
+
+  textarea.answer{width:100%;min-height:110px;resize:none;border:2px solid var(--line);border-radius:16px;background:var(--soft);
+       font:inherit;font-size:20px;font-weight:700;padding:14px;color:var(--ink);outline:none}
+  textarea.answer:focus{border-color:#84d8ff;background:#fff}
+  textarea.answer:disabled{opacity:.8}
+  .chars{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .chars button{min-width:42px;height:42px;border:2px solid var(--line);border-bottom-width:4px;border-radius:12px;background:#fff;font:inherit;font-size:18px;font-weight:800;color:var(--ink);cursor:pointer}
+  .chars button:active{border-bottom-width:2px;transform:translateY(2px)}
+
+  /* Flip card */
+  .flip{perspective:1000px;flex:1;min-height:240px;max-height:340px;margin-bottom:16px;cursor:pointer}
+  .flip-inner{position:relative;width:100%;height:100%;min-height:240px;transition:transform .5s;transform-style:preserve-3d}
+  .flip.flipped .flip-inner{transform:rotateY(180deg)}
+  .face{position:absolute;inset:0;border:2px solid var(--line);border-bottom-width:5px;border-radius:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+        padding:20px;text-align:center;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:#fff}
+  .face.back{transform:rotateY(180deg);background:#ddf4ff;border-color:#84d8ff}
+  .face .big{font-size:32px;font-weight:900;word-break:break-word}
+  .face .tag{font-size:13px;color:var(--muted);font-weight:800;text-transform:uppercase;letter-spacing:1px;margin-bottom:10px}
+  .face .tap{position:absolute;bottom:14px;font-size:13px;color:#afafaf;font-weight:800}
+
+  /* Footer / feedback sheet */
+  .footer{margin:auto -18px calc(-16px - env(safe-area-inset-bottom));padding:16px 18px calc(18px + env(safe-area-inset-bottom));border-top:2px solid var(--line);background:#fff;transition:background .2s}
+  .footer.ok{background:var(--green-bg);border-color:transparent}
+  .footer.mostly{background:var(--yellow-bg);border-color:transparent}
+  .footer.bad{background:var(--red-bg);border-color:transparent}
+  .fb{display:none;margin-bottom:14px}
+  .footer.ok .fb,.footer.mostly .fb,.footer.bad .fb{display:block;animation:up .25s ease-out}
+  @keyframes up{from{transform:translateY(12px);opacity:0}to{transform:none;opacity:1}}
+  .fb-title{font-size:22px;font-weight:900;display:flex;align-items:center;gap:8px}
+  .fb-body{font-weight:700;margin-top:6px;font-size:16px}
+  .fb-body .diff{font-weight:900}
+  .ok .fb-title,.ok .fb-body{color:var(--green-t)}
+  .mostly .fb-title,.mostly .fb-body{color:var(--yellow-t)}
+  .bad .fb-title,.bad .fb-body{color:var(--red-t)}
+  .row{display:flex;gap:12px}
+  .row .btn.ghost{flex:0 0 38%}
+  mark{background:rgba(255,75,75,.2);color:inherit;border-radius:4px;padding:0 1px}
+
+  .shake{animation:shake .35s}
+  @keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+  .pop{animation:pop .3s}
+  @keyframes pop{50%{transform:scale(1.06)}}
+
+  /* Done */
+  .done{align-items:center;text-align:center;justify-content:flex-start}
+  .done>*{flex-shrink:0}
+  .trophy{font-size:64px;margin:4px 0 0;animation:pop .6s}
+  .done{position:relative;overflow-x:hidden}
+  #confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
+  .ring{--p:0;width:150px;height:150px;border-radius:50%;margin:14px auto 8px;display:grid;place-items:center;
+        background:conic-gradient(var(--rc,var(--green)) calc(var(--p)*1%),var(--line) 0)}
+  .ring-in{width:120px;height:120px;border-radius:50%;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .ring-in b{font-size:40px;font-weight:900;line-height:1;color:var(--rc,var(--green))}
+  .ring-in span{font-size:12px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-top:2px}
+  .grade{font-size:18px;font-weight:900;padding:6px 16px;border-radius:999px;display:inline-block;color:#fff;background:var(--rc,var(--green))}
+  .record{font-weight:900;color:#ff9600;margin-top:8px;min-height:0}
+  .record:empty{display:none}
+  .breakdown{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin:12px 0 4px;font-weight:800;font-size:15px}
+  .breakdown .g{color:var(--green-t)} .breakdown .y{color:var(--yellow-t)} .breakdown .r{color:var(--red-t)}
+  .motiv{background:var(--soft);border:2px solid var(--line);border-radius:16px;padding:12px 14px;font-weight:800;font-size:16px;margin-top:12px;width:100%;line-height:1.35}
+  .motiv i{display:block;font-style:normal;color:var(--blue-d);margin-top:6px;font-size:14px}
+  .done h1{color:#ffc800;font-size:30px}
+  .tiles{display:flex;gap:12px;width:100%;margin:14px 0}
+  .tile{flex:1;border-radius:16px;border:2px solid;overflow:hidden}
+  .tile .t{color:#fff;font-weight:900;font-size:12px;text-transform:uppercase;letter-spacing:1px;padding:4px}
+  .tile .v{padding:12px 4px;font-size:22px;font-weight:900;background:#fff}
+  .tile.y{border-color:var(--yellow)} .tile.y .t{background:var(--yellow)} .tile.y .v{color:var(--yellow-d)}
+  .tile.g{border-color:var(--green)} .tile.g .t{background:var(--green)} .tile.g .v{color:var(--green-d)}
+  .tile.b{border-color:var(--blue)} .tile.b .t{background:var(--blue)} .tile.b .v{color:var(--blue-d)}
+  .mist{width:100%;text-align:left;margin-bottom:10px}
+  .mist li{padding:8px 0;border-bottom:1px solid var(--line);font-weight:700;list-style:none}
+  .mist ul{padding:0;margin:0;max-height:30vh;overflow:auto}
+  .mist .it{color:var(--ink)} .mist .de{color:var(--muted)}
+
+  /* Word list */
+  .list{overflow:auto;flex:1;margin:0 -4px}
+  .list table{width:100%;border-collapse:collapse}
+  .list td{padding:10px 6px;border-bottom:1px solid var(--line);font-weight:700;vertical-align:top}
+  .list td:last-child{color:var(--muted);text-align:right;font-size:13px;white-space:nowrap}
+  .list td:nth-child(2){color:var(--blue-d)}
+  .search{width:100%;padding:12px 14px;border:2px solid var(--line);border-radius:14px;font:inherit;font-weight:700;font-size:16px;margin-bottom:10px;background:var(--soft);outline:none}
+
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center;z-index:9}
+  .modal.show{display:flex}
+  .sheet{background:#fff;width:100%;max-width:600px;border-radius:20px 20px 0 0;padding:22px 18px calc(18px + env(safe-area-inset-bottom));text-align:center}
+  .sheet h3{font-size:20px;font-weight:900;margin:4px 0 8px}
+  .sheet p{color:var(--muted);font-weight:700;margin:0 0 18px}
+  .sheet .btn{margin-bottom:10px}
+  /* ---- Probetest additions ---- */
+  .test-actions{display:grid;gap:12px;margin:14px 0 6px}
+  .btn small{display:block;font-size:12px;letter-spacing:.4px;text-transform:none;opacity:.9;margin-top:2px}
+  .secgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .secgrid .opt{padding:10px 4px;position:relative}
+  .secgrid .ic{font-size:24px;display:block;line-height:1.2}
+  .secgrid .best{position:absolute;top:4px;right:6px;font-size:10px;font-weight:900;color:var(--green-t)}
+  .sec-tag{display:inline-block;font-size:12px;font-weight:900;text-transform:uppercase;letter-spacing:1px;color:var(--blue-d);background:#ddf4ff;border-radius:999px;padding:4px 10px;margin-bottom:10px}
+  .bubble.q{font-size:22px;line-height:1.45;margin-bottom:16px;flex:none}
+  .bubble.q .de{color:var(--muted);font-size:16px}
+  .bubble.q .pic{font-size:30px;letter-spacing:2px;display:block;margin-top:6px}
+  .gap{display:inline-block;min-width:74px;border-bottom:3px solid #84d8ff;color:var(--blue-d);text-align:center;padding:0 4px;line-height:1.2}
+  .gap.ok{border-color:var(--green);color:var(--green-t)}
+  .gap.mostly{border-color:var(--yellow);color:var(--yellow-t)}
+  .gap.bad{border-color:var(--red);color:var(--red-t)}
+  .choices{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+  .choice{border:2px solid var(--line);border-bottom-width:4px;border-radius:16px;padding:16px 8px;background:#fff;font:inherit;font-size:20px;font-weight:800;color:var(--ink);cursor:pointer;position:relative}
+  .choice kbd{position:absolute;top:6px;left:8px;font:inherit;font-size:11px;color:#afafaf;border:1.5px solid var(--line);border-radius:6px;padding:0 5px}
+  .choice.sel{border-color:#84d8ff;background:#ddf4ff;color:var(--blue-d)}
+  .choice.right{border-color:var(--green);background:var(--green-bg);color:var(--green-t)}
+  .choice.wrong{border-color:var(--red);background:var(--red-bg);color:var(--red-t)}
+  .choice:disabled{cursor:default}
+  .choice:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+  .explain{margin-top:8px;font-size:14px;font-weight:700;opacity:.95}
+  .vt{display:grid;grid-template-columns:repeat(3,auto);gap:2px 14px;margin-top:6px;font-size:14px;justify-content:start}
+  .vt span{font-weight:700} .vt b{text-decoration:underline}
+  .secs{width:100%;text-align:left;margin:10px 0 6px}
+  .secrow{display:flex;align-items:center;gap:8px;padding:5px 0;font-weight:800;font-size:14px}
+  .secrow .nm{flex:0 0 46%}
+  .secrow .bb{flex:1;height:10px;background:var(--line);border-radius:6px;overflow:hidden}
+  .secrow .bb i{display:block;height:100%;border-radius:6px}
+  .secrow .v{min-width:48px;text-align:right}
+  .mist .a{color:var(--green-t);font-weight:900}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- HOME -->
+  <section class="screen active" id="home">
+    <div class="hero">
+      <div class="owl">📝</div>
+      <div>
+        <h1>Controllo Unità 3</h1>
+        <div class="sub" style="margin:0">A scuola · Probetest wie die Schularbeit</div>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><b id="stBest">–</b><span>🏆 Bester Test</span></div>
+      <div class="stat"><b id="stRuns">0</b><span>📝 Tests</span></div>
+      <div class="stat"><b id="stXp">0</b><span>⚡ XP</span></div>
+    </div>
+
+    <div class="test-actions">
+      <button class="btn" id="fullBtn">📝 Probetest starten<small id="fullN"></small></button>
+      <button class="btn blue" id="quickBtn">⚡ Schnelltest<small id="quickN"></small></button>
+    </div>
+
+    <div class="group">
+      <div class="label">Einzelne Aufgaben üben</div>
+      <div class="secgrid" id="secGrid"></div>
+    </div>
+    <div class="spacer"></div>
+  </section>
+
+  <!-- LESSON -->
+  <section class="screen" id="lesson">
+    <div class="topbar">
+      <button class="x" id="quitBtn" aria-label="Beenden">✕</button>
+      <div class="bar"><i id="progress"></i></div>
+      <div class="streak dim" id="streak">🔥 0</div>
+    </div>
+
+    <div id="qView">
+      <div class="sec-tag" id="secTag"></div>
+      <p class="prompt-label" id="qLabel"></p>
+      <div class="bubble q" id="qText"></div>
+      <div id="typeBox">
+        <textarea class="answer" id="answer" placeholder="Antwort eintippen…" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></textarea>
+        <div class="chars" id="chars"></div>
+      </div>
+      <div class="choices" id="choiceBox" role="group" aria-label="Antwortmöglichkeiten"></div>
+    </div>
+
+    <div class="footer" id="footer">
+      <div class="fb">
+        <div class="fb-title" id="fbTitle"></div>
+        <div class="fb-body" id="fbBody"></div>
+      </div>
+      <div class="row" id="actionRow"></div>
+    </div>
+  </section>
+
+  <!-- DONE -->
+  <section class="screen done" id="done">
+    <canvas id="confetti"></canvas>
+    <div class="trophy" id="trophy">🏆</div>
+    <h1 id="doneTitle">Geschafft!</h1>
+    <div class="ring" id="ring"><div class="ring-in"><b id="dScore">0</b><span>Prozent</span></div></div>
+    <div class="grade" id="dGrade"></div>
+    <div class="record" id="dRecord"></div>
+    <div class="breakdown">
+      <span class="g">✅ <b id="nOk">0</b> richtig</span>
+      <span class="y">🟡 <b id="nMostly">0</b> fast</span>
+      <span class="r">❌ <b id="nBad">0</b> falsch</span>
+    </div>
+    <div class="motiv" id="dMotiv"></div>
+    <div class="secs" id="secBox">
+      <div class="label">Ergebnis pro Aufgabe</div>
+      <div id="secList"></div>
+    </div>
+    <div class="mist" id="mistBox">
+      <div class="label">Das solltest du wiederholen</div>
+      <ul id="mistList"></ul>
+    </div>
+    <div class="spacer"></div>
+    <div class="home-actions" style="width:100%">
+      <button class="btn" id="againBtn">Nochmal</button>
+      <button class="btn ghost" id="homeBtn">Fertig</button>
+    </div>
+  </section>
+
+  <div class="modal" id="quitModal">
+    <div class="sheet">
+      <div style="font-size:48px">😢</div>
+      <h3>Willst du wirklich aufhören?</h3>
+      <p>Dein Fortschritt in diesem Test geht verloren.</p>
+      <button class="btn blue" id="keepBtn">Weitermachen</button>
+      <button class="link" id="reallyQuit" style="color:var(--red)">Beenden</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* =====================================================================
+   DATA – Controllo Unità 3 "A scuola"
+   ===================================================================== */
+
+/* 1) Vocabulary: "italiano = deutsch", alternatives separated by ";" */
+const RAW = `
+la scuola = die Schule
+il compito = die Hausaufgabe
+studiare = lernen
+l'esercizio = die Übung
+la lavagna = die Tafel
+il medico = der Arzt
+il preside = der Direktor
+l'alunno = der Schüler
+il bidello = der Schulwart
+l'addetto alle pulizie = die Reinigungskraft
+il/la maestro/-a; il maestro; la maestra = der/die Lehrer/in; der Lehrer; die Lehrerin
+la biro = der Kugelschreiber
+il portafoglio = die Geldtasche
+il portachiavi = der Schlüsselanhänger
+lo zaino = der Rucksack
+il temperino = der Spitzer
+l'astuccio = das Federpennal
+il righello = das Lineal
+il foglio = das Blatt
+la matita = der Bleistift
+la gomma = der Radiergummi
+il quaderno = das Heft
+le forbici = die Schere
+l'aula = das Klassenzimmer
+la finestra = das Fenster
+la porta = die Türe; die Tür
+il tavolo = der Tisch
+la sedia = der Sessel; der Stuhl
+il gesso = die Kreide
+durante = während
+subito dopo = sofort danach
+sempre = immer
+la materia = das Schulfach
+matematica = Mathematik
+biologia = Biologie
+storia = Geschichte
+geografia = Geografie; Geographie
+il messaggio = die Nachricht
+disegnare = zeichnen
+durare = dauern
+severo = streng
+inglese = Englisch
+la palestra = der Turnsaal
+la presidenza = die Direktion
+la sala insegnanti = das Lehrerzimmer
+la biblioteca = die Bibliothek
+il liceo = das Gymnasium
+il sistema scolastico = das Schulsystem
+primo piano; il primo piano = erster Stock; der erste Stock
+l'orario di scuola = der Stundenplan
+il dialogo = der Dialog
+la domanda = die Frage
+ancora una volta = noch einmal
+Silenzio! = Ruhe!
+adesso / ora; adesso; ora = jetzt
+l'aggettivo = das Adjektiv
+grande = groß
+gentile = nett
+dolce = süß
+piccolo = klein
+pulito = sauber
+studioso = fleißig
+vecchio = alt
+caldo = heiß
+bello = schön
+venire = kommen
+potere = können
+occuparsi = sich kümmern
+parlare = sprechen
+preferire = bevorzugen
+finire = beenden
+capire = verstehen
+scrivere = schreiben
+leggere = lesen
+ascoltare = hören
+fare = machen
+andare = gehen
+usare = benutzen
+l'asilo nido = die Krabbelstube
+il lavoro = die Arbeit
+imparare = lernen
+`;
+const CARDS = RAW.trim().split('\n').map((line, i) => {
+  const [it, de] = line.split(' = ');
+  const split = s => s.split(';').map(x => x.trim()).filter(Boolean);
+  const itL = split(it), deL = split(de);
+  const accepts = l => l.filter(x => !x.includes('/'));
+  return { id: i, it: itL[0], de: deL[0], itA: accepts(itL), deA: accepts(deL) };
+});
+
+/* Verb tables: io, tu, lui/lei, noi, voi, loro */
+const PERS = ['io', 'tu', 'lui/lei', 'noi', 'voi', 'loro'];
+const VERBS = {
+  essere:    ['sein',       'sono sei è siamo siete sono'],
+  avere:     ['haben',      'ho hai ha abbiamo avete hanno'],
+  fare:      ['machen',     'faccio fai fa facciamo fate fanno'],
+  andare:    ['gehen',      'vado vai va andiamo andate vanno'],
+  venire:    ['kommen',     'vengo vieni viene veniamo venite vengono'],
+  potere:    ['können',     'posso puoi può possiamo potete possono'],
+  preferire: ['bevorzugen', 'preferisco preferisci preferisce preferiamo preferite preferiscono'],
+  capire:    ['verstehen',  'capisco capisci capisce capiamo capite capiscono'],
+  finire:    ['beenden',    'finisco finisci finisce finiamo finite finiscono'],
+  pulire:    ['putzen',     'pulisco pulisci pulisce puliamo pulite puliscono'],
+  dormire:   ['schlafen',   'dormo dormi dorme dormiamo dormite dormono'],
+  aprire:    ['öffnen',     'apro apri apre apriamo aprite aprono'],
+  chiudere:  ['schließen',  'chiudo chiudi chiude chiudiamo chiudete chiudono'],
+  scrivere:  ['schreiben',  'scrivo scrivi scrive scriviamo scrivete scrivono'],
+  leggere:   ['lesen',      'leggo leggi legge leggiamo leggete leggono'],
+  parlare:   ['sprechen',   'parlo parli parla parliamo parlate parlano'],
+  ascoltare: ['hören',      'ascolto ascolti ascolta ascoltiamo ascoltate ascoltano'],
+  studiare:  ['lernen',     'studio studi studia studiamo studiate studiano'],
+  usare:     ['benutzen',   'uso usi usa usiamo usate usano'],
+  imparare:  ['lernen',     'imparo impari impara impariamo imparate imparano'],
+  abitare:   ['wohnen',     'abito abiti abita abitiamo abitate abitano'],
+  lavorare:  ['arbeiten',   'lavoro lavori lavora lavoriamo lavorate lavorano'],
+};
+for (const k in VERBS) VERBS[k] = { de: VERBS[k][0], f: VERBS[k][1].split(' ') };
+
+/* 2) Sentences: text | verb | person (0=io … 5=loro) */
+const SENT = `
+Le ragazze ___ (andare) a casa.|andare|5
+Il bidello ___ (pulire) la scuola.|pulire|2
+Voi ___ (aprire) la finestra.|aprire|4
+Loro ___ (chiudere) la porta.|chiudere|5
+La domenica Sonja ___ (dormire) fino alle undici.|dormire|2
+Tu ___ (leggere) una lettera.|leggere|1
+L'insegnante ___ (scrivere) sulla lavagna.|scrivere|2
+Loro ___ (capire) tutto in matematica.|capire|5
+Noi ___ (fare) sempre i compiti.|fare|3
+Io ___ (andare) in biblioteca.|andare|0
+Noi ___ (andare) al mare.|andare|3
+Il sabato Marco ___ (dormire) fino alle dieci.|dormire|2
+Tu ___ (scrivere) un messaggio a Giulia.|scrivere|1
+Noi ___ (leggere) un libro di storia.|leggere|3
+Gli alunni ___ (finire) la scuola alle tredici.|finire|5
+Tu ___ (capire) l'inglese?|capire|1
+Io ___ (preferire) la storia.|preferire|0
+Voi ___ (fare) sport in palestra.|fare|4
+Mia sorella ___ (fare) i compiti.|fare|2
+Io ___ (fare) un esercizio.|fare|0
+Tu ___ (venire) a scuola con me?|venire|1
+Loro ___ (venire) da Vienna.|venire|5
+Io non ___ (potere) venire oggi.|potere|0
+Il professore ___ (parlare) italiano.|parlare|2
+Voi ___ (ascoltare) la musica.|ascoltare|4
+Io ___ (studiare) biologia.|studiare|0
+Gli alunni ___ (usare) il righello.|usare|5
+Noi ___ (capire) la domanda.|capire|3
+Tu ___ (preferire) il caffè o il tè?|preferire|1
+Voi ___ (pulire) la lavagna.|pulire|4
+Noi ___ (aprire) la porta.|aprire|3
+Lui ___ (imparare) l'inglese.|imparare|2
+Io ___ (chiudere) lo zaino.|chiudere|0
+Anna e Luca ___ (abitare) a Roma.|abitare|5
+Mio padre ___ (lavorare) in ufficio.|lavorare|2
+Voi ___ (finire) i compiti?|finire|4
+Noi ___ (preferire) la pizza.|preferire|3
+Loro ___ (fare) una domanda.|fare|5
+Tu ___ (potere) ripetere ancora una volta?|potere|1
+Lei ___ (essere) di Roma.|essere|2
+Noi ___ (avere) matematica dalle otto alle nove.|avere|3
+`.trim().split('\n').map(l => { const [t, v, p] = l.split('|'); return {t, v, p: +p}; });
+
+/* 3) Prepositions: text | answer | rule */
+const PREP_RULES = {
+  place:   'Orte wie ufficio, palestra, biblioteca → <b>in</b> (ohne Artikel)',
+  country: 'Länder und Regionen → <b>in</b> (in Austria, in Umbria)',
+  city:    'Städte → <b>a</b> (a Vienna, a Milano)',
+  origin:  'Herkunft: essere <b>di</b> + Stadt (Lina è di Madrid)',
+  poss:    '„von“ / Zugehörigkeit → <b>di</b> (un amico di Matteo)',
+  time:    'Von … bis … Uhr → <b>dalle</b> … <b>alle</b> …',
+  at:      'Um … Uhr → <b>alle</b> (alle otto)',
+  mare:    'andare <b>al</b> mare (a + il = al)',
+  with:    '„mit“ → <b>con</b>',
+  home:    'Feste Wendungen: <b>a</b> casa, <b>a</b> scuola'
+};
+const PREP = `
+Mio padre lavora ___ ufficio.|in|place
+Mia sorella fa sport ___ palestra.|in|place
+Julia e Manes abitano ___ Austria.|in|country
+Lei lavora ___ Vienna e lui lavora a Linz.|a|city
+Lina è ___ Madrid, ma abita a Vienna.|di|origin
+Abbiamo matematica ___ dodici alle quattordici.|dalle|time
+Abbiamo matematica dalle dodici ___ quattordici.|alle|time
+Dopo la scuola vado ___ mare.|al|mare
+È un'amica ___ Doris.|di|poss
+Va ___ Spagna ogni anno.|in|country
+Mira e Lilia vanno sempre ___ scuola.|a|home
+Vanno a scuola ___ Hannah e Ronja.|con|with
+Mira è di Roma, ma abita ___ Milano.|a|city
+Abita a Perugia, ___ Umbria.|in|country
+Un amico ___ Valentino si chiama Matteo.|di|poss
+Il sabato studio ___ biblioteca.|in|place
+La lezione finisce ___ undici.|alle|at
+Torno ___ casa alle due.|a|home
+Il libro ___ Marco è sul tavolo.|di|poss
+Faccio i compiti ___ mia sorella.|con|with
+Siamo ___ Graz, ma abitiamo a Linz.|di|origin
+Quest'anno andiamo ___ Italia.|in|country
+Il fine settimana va ___ Salisburgo.|a|city
+Abbiamo inglese ___ otto alle nove.|dalle|time
+La scuola comincia ___ otto.|alle|at
+`.trim().split('\n').map(l => { const [t, a, r] = l.split('|'); return {t, a, r}; });
+const PREP_OPTS = ['a', 'in', 'di', 'al', 'alle', 'dalle', 'con'];
+
+/* 4) c'è / ci sono */
+const NUM = ['', 'un', 'due', 'tre', 'quattro', 'cinque', 'sei', 'sette', 'otto', 'nove', 'dieci'];
+const THINGS = [ // emoji, singular w/ def. article, indef. article, singular, plural
+  ['✏️', 'la matita', 'una', 'matita', 'matite'],
+  ['📏', 'il righello', 'un', 'righello', 'righelli'],
+  ['📒', 'il quaderno', 'un', 'quaderno', 'quaderni'],
+  ['📚', 'il libro', 'un', 'libro', 'libri'],
+  ['🖊️', 'la biro', 'una', 'biro', 'biro'],
+  ['📄', 'il foglio', 'un', 'foglio', 'fogli'],
+  ['🔑', 'il portachiavi', 'un', 'portachiavi', 'portachiavi'],
+  ['👛', 'il portafoglio', 'un', 'portafoglio', 'portafogli'],
+  ['',   'la gomma', 'una', 'gomma', 'gomme'],
+  ['👝', "l'astuccio", 'un', 'astuccio', 'astucci'],
+  ['',   'il temperino', 'un', 'temperino', 'temperini'],
+];
+const CE_SENT = `
+Nell'aula ___ una lavagna.|c'è
+Nell'aula ___ venti sedie.|ci sono
+Nello zaino ___ due quaderni.|ci sono
+Sul tavolo ___ un astuccio.|c'è
+A scuola ___ una palestra grande.|c'è
+In biblioteca ___ molti libri.|ci sono
+Nell'astuccio ___ una gomma e tre matite.|ci sono
+In classe ___ ventidue alunni.|ci sono
+Nello zaino ___ uno specchio.|c'è
+`.trim().split('\n').map(l => { const [t, a] = l.split('|'); return {t, a}; });
+
+/* 5) Adjectives: noun | base | answer | gender (ms, fs, mp, fp) */
+const ADJ = `
+la scuola|moderno|moderna|fs
+la palestra|grande|grande|fs
+lo zaino|rosso|rosso|ms
+le case|piccolo|piccole|fp
+gli insegnanti|severo|severi|mp
+i tiramisù|dolce|dolci|mp
+il cane|pericoloso|pericoloso|ms
+le studentesse|studioso|studiose|fp
+la maestra|gentile|gentile|fs
+i quaderni|vecchio|vecchi|mp
+le aule|pulito|pulite|fp
+la pizza|caldo|calda|fs
+gli alunni|studioso|studiosi|mp
+le matite|rosso|rosse|fp
+il preside|severo|severo|ms
+le ragazze|gentile|gentili|fp
+la città|bello|bella|fs
+le finestre|grande|grandi|fp
+la professoressa|severo|severa|fs
+il caffè|dolce|dolce|ms
+i libri|piccolo|piccoli|mp
+l'orario|nuovo|nuovo|ms
+l'aula|grande|grande|fs
+gli zaini|vecchio|vecchi|mp
+`.trim().split('\n').map(l => { const [n, b, a, g] = l.split('|'); return {n, b, a, g}; });
+const GDESC = {ms: 'männlich Singular', fs: 'weiblich Singular', mp: 'männlich Plural', fp: 'weiblich Plural'};
+
+/* 6) piacere: s = singular noun, p = plural noun, v = verb (infinitive) */
+const PIAC = `
+A scuola mi ___ l'educazione fisica.|s
+Non mi ___ geografia e biologia.|p
+Mi ___ limone e fragola.|p
+Il gusto pistacchio non mi ___.|s
+Mi ___ la pizza Margherita.|s
+Non mi ___ i tortellini.|p
+La città Berlino non mi ___.|s
+Mi ___ le città italiane.|p
+Non mi ___ fare i compiti.|v
+A Matteo ___ leggere.|v
+Ti ___ gli spaghetti?|p
+Mi ___ la musica italiana.|s
+Ti ___ lo sport?|s
+A Sara ___ i libri di storia.|p
+Non mi ___ studiare la domenica.|v
+Mi ___ molto le vacanze.|p
+Ti ___ la matematica?|s
+A Luca non ___ disegnare.|v
+Mi ___ i gatti.|p
+`.trim().split('\n').map(l => { const [t, k] = l.split('|'); return {t, k}; });
+const PIAC_WHY = {
+  s: 'Eine Sache (Singular) gefällt → <b>piace</b>',
+  p: 'Mehrere Sachen (Plural) gefallen → <b>piacciono</b>',
+  v: 'Tätigkeit (Verb im Infinitiv) → immer <b>piace</b>'
+};
+
+/* 7) Articles: singular | article | plural | plural article | note */
+const NOUNS = `
+musica|la|musiche|le|weiblich → la / le · -ca → -che
+giorno|il|giorni|i|männlich → il / i
+esercizio|l'|esercizi|gli|männlich + Vokal → l' / gli · -io → -i
+albergo|l'|alberghi|gli|männlich + Vokal → l' / gli · -go → -ghi
+settimana|la|settimane|le|weiblich → la / le
+scherzo|lo|scherzi|gli|männlich + z → lo / gli
+città|la|città|le|endbetont (à) → Plural bleibt gleich
+caffè|il|caffè|i|endbetont (è) → Plural bleibt gleich
+cellulare|il|cellulari|i|männlich auf -e → Plural -i
+scuola|la|scuole|le|weiblich → la / le
+sport|lo|sport|gli|s + Konsonant → lo / gli · Fremdwort bleibt gleich
+alunno|l'|alunni|gli|männlich + Vokal → l' / gli
+zaino|lo|zaini|gli|männlich + z → lo / gli
+studente|lo|studenti|gli|s + Konsonant → lo / gli
+amica|l'|amiche|le|weiblich + Vokal → l' / le · -ca → -che
+orario|l'|orari|gli|männlich + Vokal → l' / gli · -io → -i
+aula|l'|aule|le|weiblich + Vokal → l' / le
+quaderno|il|quaderni|i|männlich → il / i
+matita|la|matite|le|weiblich → la / le
+lezione|la|lezioni|le|weiblich auf -e → Plural -i
+professore|il|professori|i|männlich auf -e → Plural -i
+foglio|il|fogli|i|männlich · -io → -i
+sedia|la|sedie|le|weiblich → la / le
+foto|la|foto|le|Kurzform von fotografia → Plural bleibt gleich
+bar|il|bar|i|Fremdwort → Plural bleibt gleich
+amico|l'|amici|gli|männlich + Vokal → l' / gli · Ausnahme: amico → amici
+gnocco|lo|gnocchi|gli|gn → lo / gli · -co → -chi
+università|l'|università|le|weiblich + Vokal, endbetont → bleibt gleich
+temperino|il|temperini|i|männlich → il / i
+astuccio|l'|astucci|gli|männlich + Vokal → l' / gli · -io → -i
+`.trim().split('\n').map(l => { const [s, a, p, pa, note] = l.split('|'); return {s, a, p, pa, note}; });
+const fullSg = n => n.a.endsWith("'") ? n.a + n.s : n.a + ' ' + n.s;
+
+/* 8) Weekdays */
+const DAYS = [['Montag', 'il', 'lunedì'], ['Dienstag', 'il', 'martedì'], ['Mittwoch', 'il', 'mercoledì'],
+  ['Donnerstag', 'il', 'giovedì'], ['Freitag', 'il', 'venerdì'], ['Samstag', 'il', 'sabato'], ['Sonntag', 'la', 'domenica']];
+const DAYS_EXPL = 'il lunedì · il martedì · il mercoledì · il giovedì · il venerdì · il sabato · <b>la</b> domenica';
+
+/* 9) Conjugation drill – the test asked for preferire & fare, so they come up more often */
+const CONJ_MAIN = ['preferire', 'fare', 'capire', 'finire', 'pulire', 'andare', 'venire', 'potere'];
+const CONJ_OTHER = ['essere', 'avere', 'dormire', 'aprire', 'chiudere', 'leggere', 'scrivere', 'parlare', 'ascoltare', 'abitare'];
+
+/* =====================================================================
+   SECTIONS
+   ===================================================================== */
+const SECTIONS = [
+  {key: 'voc',  icon: '📖', it: 'Vocaboli',     de: 'Vokabeln',          full: 6, quick: 2},
+  {key: 'verb', icon: '✍️', it: 'Verbi',        de: 'Verben im Satz',    full: 6, quick: 2},
+  {key: 'prep', icon: '📍', it: 'Preposizioni', de: 'a, in, di, con…',   full: 5, quick: 2},
+  {key: 'ce',   icon: '🎒', it: "C'è / ci sono", de: 'Im Rucksack',      full: 4, quick: 2},
+  {key: 'adj',  icon: '🎨', it: 'Aggettivi',    de: 'Adjektivendung',    full: 5, quick: 2},
+  {key: 'piac', icon: '❤️', it: 'Piacere',      de: 'piace/piacciono',   full: 5, quick: 2},
+  {key: 'art',  icon: '🔤', it: 'Articoli',     de: 'Artikel & Plural',  full: 6, quick: 2},
+  {key: 'days', icon: '📅', it: 'Giorni',       de: 'Wochentage',        full: 3, quick: 2},
+  {key: 'conj', icon: '📊', it: 'Coniugazione', de: 'Verbtabellen',      full: 6, quick: 2},
+];
+const SEC = Object.fromEntries(SECTIONS.map((s, i) => [s.key, {...s, n: i + 1}]));
+
+/* =====================================================================
+   HELPERS
+   ===================================================================== */
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const pick = a => a[Math.random() * a.length | 0];
+const show = id => { document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === id)); window.scrollTo(0, 0); };
+const GAP = '<span class="gap" id="gap">?</span>';
+const withGap = t => esc(t).replace('___', GAP);
+const fill = (t, a) => t.replace('___', a).replace(/\s*\([^)]*\)/, '');
+
+const ART = {
+  it: ["l'", "il", "lo", "la", "i", "gli", "le", "un", "uno", "una", "un'"],
+  de: ["der", "die", "das", "den", "dem", "des", "ein", "eine"]
+};
+const norm = s => s.toLowerCase().replace(/[’‘`´]/g, "'").replace(/[!?.,;:¡¿"]/g, ' ')
+  .replace(/\s*'\s*/g, "'").replace(/\s+/g, ' ').trim();
+const fold = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ß/g, 'ss');
+function splitArt(s, lang) {
+  for (const a of ART[lang]) {
+    if (a.endsWith("'")) { if (s.startsWith(a) && s.length > a.length) return [a, s.slice(a.length)]; }
+    else if (s.startsWith(a + ' ')) return [a, s.slice(a.length + 1)];
+  }
+  return ['', s];
+}
+function lev(a, b) {
+  const m = a.length, n = b.length; if (!m) return n; if (!n) return m;
+  let prev = Array.from({length: n + 1}, (_, j) => j);
+  for (let i = 1; i <= m; i++) {
+    const cur = [i];
+    for (let j = 1; j <= n; j++) {
+      cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) cur[j] = Math.min(cur[j], prev[j - 1]);
+    }
+    prev = cur;
+  }
+  return prev[n];
+}
+const allowedTypos = len => len <= 3 ? 0 : len <= 6 ? 1 : len <= 11 ? 2 : 3;
+
+/* Lenient grading for vocabulary (small typos = "fast richtig") */
+function gradeOne(input, target, lang) {
+  const a = norm(input), t = norm(target);
+  if (!a) return {level: 'bad', score: 0, notes: [], target};
+  if (a === t) return {level: 'ok', score: 100, notes: [], target};
+  const notes = [];
+  const [aArt, aW] = splitArt(a, lang), [tArt, tW] = splitArt(t, lang);
+  if (tArt) {
+    if (!aArt) notes.push(`Artikel vergessen: <b>${tArt}</b>`);
+    else if (aArt !== tArt) notes.push(`Falscher Artikel: <b>${tArt}</b> statt <mark>${esc(aArt)}</mark>`);
+  }
+  if (aW === tW) return {level: notes.length ? 'mostly' : 'ok', score: notes.length ? 85 : 100, notes, target};
+  if (fold(aW) === fold(tW)) { notes.push(lang === 'de' ? 'Achte auf Umlaute / ß' : 'Achte auf die Akzente'); return {level: 'mostly', score: 80, notes, target}; }
+  const fa = fold(aW), ft = fold(tW), d = lev(fa, ft);
+  if (d <= allowedTypos(ft.length)) { notes.push(d === 1 ? 'Kleiner Tippfehler' : `${d} Tippfehler`); return {level: 'mostly', score: 70 - d * 5, notes, target}; }
+  if (ft.length >= 5 && (fa.includes(ft) || (fa.length >= 5 && ft.includes(fa) && fa.length / ft.length >= .6))) {
+    notes.push('Fast – nicht ganz vollständig'); return {level: 'mostly', score: 50, notes, target};
+  }
+  return {level: 'bad', score: 0, notes: [], target};
+}
+function gradeLenient(input, targets, lang) {
+  let best = {level: 'bad', score: -1, notes: [], target: targets[0]};
+  for (const t of targets) { const r = gradeOne(input, t, lang); if (r.score > best.score) best = r; }
+  return best;
+}
+
+/* Strict grading for grammar: an ending is either right or wrong.
+   Only missing accents / apostrophes count as "fast richtig". */
+function gradeStrict(input, q) {
+  let a = norm(input);
+  for (const p of q.strip || []) { const np = norm(p); if (a.startsWith(np + ' ')) a = a.slice(np.length + 1); }
+  for (const p of q.stripEnd || []) { const np = norm(p); if (a.endsWith(' ' + np)) a = a.slice(0, -np.length - 1); }
+  const T = q.answers.map(norm), target = q.answers[0];
+  const i = T.indexOf(a);
+  if (i >= 0) return {level: 'ok', notes: [], target: q.answers[i]};
+  for (const m of q.mostly || []) if (fold(norm(m.t)) === fold(a)) return {level: 'mostly', notes: [m.note], target};
+  for (const t of T) if (fold(t) === fold(a)) return {level: 'mostly', notes: ['Achte auf die Akzente (à è é ì ò ù)'], target};
+  const noAp = s => fold(s).replace(/'/g, ' ').replace(/\s+/g, ' ').trim();
+  for (const t of T) if (noAp(t) === noAp(a) || noAp(t).replace(/ /g, '') === noAp(a).replace(/ /g, ''))
+    return {level: 'mostly', notes: ['Achte auf den Apostroph'], target};
+  for (const t of T) {
+    const [ta, tw] = splitArt(t, 'it'), [aa, aw] = splitArt(a, 'it');
+    if (ta && fold(aw) === fold(tw) && aa !== ta)
+      return {level: 'bad', notes: [aa ? `Falscher Artikel: <b>${ta}</b> statt <mark>${esc(aa)}</mark>` : `Artikel vergessen: <b>${ta}</b>`], target};
+  }
+  return {level: 'bad', notes: [], target};
+}
+
+function answersFor(card, dir) {
+  if (dir === 'it-de') {
+    const key = norm(card.it);
+    return [...new Set(CARDS.filter(c => norm(c.it) === key).flatMap(c => c.deA))];
+  }
+  const key = fold(norm(card.de));
+  return [...new Set(CARDS.filter(c => fold(norm(c.de)) === key).flatMap(c => c.itA))];
+}
+function verbTable(v, p) {
+  const V = VERBS[v];
+  return `<div><b>${v}</b> (${V.de}):</div><div class="vt">` +
+    V.f.map((f, i) => `<span>${PERS[i]} ${i === p ? '<b>' + f + '</b>' : f}</span>`).join('') + '</div>';
+}
+function options(correct, pool, n = 4) {
+  return shuffle([correct, ...shuffle(pool.filter(o => o !== correct)).slice(0, n - 1)]);
+}
+
+/* =====================================================================
+   QUESTION GENERATORS – each returns a shuffled list of questions
+   q = {sec, kind:'type'|'choice', label, html, plain, answers, lang,
+        lenient?, options?, explain?, say?, mostly?, strip?}
+   ===================================================================== */
+const GEN = {
+  voc() {
+    return shuffle(CARDS.slice()).map(c => {
+      const dir = Math.random() < .5 ? 'it-de' : 'de-it', to = dir === 'it-de' ? 'de' : 'it';
+      const w = dir === 'it-de' ? c.it : c.de;
+      return {sec: 'voc', kind: 'type', lang: to, lenient: true,
+        label: to === 'de' ? 'Übersetze ins Deutsche' : 'Traduci in italiano',
+        html: `<span class="de">${to === 'de' ? '🇮🇹' : '🇩🇪'}</span> <b>${esc(w)}</b>` +
+              (to === 'it' && /^(der|die|das) /.test(c.de) ? '<div class="hint">mit bestimmtem Artikel</div>' : ''),
+        plain: w, answers: answersFor(c, dir), say: c.itA[0] || c.it, sayFirst: to === 'de'};
+    });
+  },
+  verb() {
+    return shuffle(SENT.slice()).map(s => {
+      const a = VERBS[s.v].f[s.p];
+      return {sec: 'verb', kind: 'type', lang: 'it', label: 'Setze die richtige Verbform ein',
+        html: withGap(s.t), plain: s.t, answers: [a], explain: verbTable(s.v, s.p), say: fill(s.t, a)};
+    });
+  },
+  prep() {
+    return shuffle(PREP.slice()).map(s => {
+      return {sec: 'prep', kind: 'choice', lang: 'it', label: 'Wähle die richtige Präposition',
+        html: withGap(s.t), plain: s.t, answers: [s.a], options: options(s.a, PREP_OPTS), explain: PREP_RULES[s.r], say: fill(s.t, s.a)};
+    });
+  },
+  ce() {
+    const typed = shuffle(THINGS.slice()).map(([emo, sgDef, ind, sg, pl]) => {
+      const n = Math.random() < .35 ? 1 : 2 + (Math.random() * 5 | 0);
+      const ans = n === 1 ? `c'è ${ind}${ind === "un'" ? '' : ' '}${sg}` : `ci sono ${NUM[n]} ${pl}`;
+      const mostly = n > 1 ? [{t: `ci sono ${n} ${pl}`, note: `Zahl bitte ausschreiben: <b>${NUM[n]}</b>`}] : [];
+      return {sec: 'ce', kind: 'type', lang: 'it', label: "Was ist im Rucksack? Verwende c'è / ci sono",
+        html: `Nello zaino di Sarah ${GAP}<br><span class="de">${n} × ${esc(sgDef)}</span>` + (emo ? `<span class="pic">${emo.repeat(n)}</span>` : ''),
+        plain: `Nello zaino di Sarah ___ (${n} × ${sgDef})`, answers: [ans], mostly, strip: ['nello zaino di sarah'],
+        explain: n === 1 ? "Ein Gegenstand → <b>c'è</b> + un / una / uno" : '<b>ci sono</b> + Zahl (ausgeschrieben) + Plural',
+        say: 'Nello zaino di Sarah ' + ans};
+    });
+    const choice = shuffle(CE_SENT.slice()).map(s => ({sec: 'ce', kind: 'choice', lang: 'it', label: "c'è oder ci sono?",
+      html: withGap(s.t), plain: s.t, answers: [s.a], options: ["c'è", 'ci sono'],
+      explain: s.a === "c'è" ? "Ein Ding (Singular) → <b>c'è</b>" : 'Mehrere Dinge (Plural) → <b>ci sono</b>', say: fill(s.t, s.a)}));
+    return interleave(typed, choice);
+  },
+  adj() {
+    return shuffle(ADJ.slice()).map(s => {
+      const rule = s.b.endsWith('e') ? 'Adjektive auf <b>-e</b>: Singular -e, Plural -i'
+        : 'Adjektive auf <b>-o</b>: -o (m) · -a (f) · -i (m Pl.) · -e (f Pl.)';
+      return {sec: 'adj', kind: 'type', lang: 'it', label: 'Bilde die richtige Adjektivendung',
+        html: `${esc(s.n)} ${GAP} <span class="de">(${esc(s.b)})</span>`, plain: `${s.n} ___ (${s.b})`,
+        answers: [s.a], strip: [s.n], explain: `<b>${esc(s.n)}</b> ist ${GDESC[s.g]} → <b>${s.a}</b><br>${rule}`, say: `${s.n} ${s.a}`};
+    });
+  },
+  piac() {
+    return shuffle(PIAC.slice()).map(s => {
+      const a = s.k === 'p' ? 'piacciono' : 'piace';
+      return {sec: 'piac', kind: 'choice', lang: 'it', label: 'piace oder piacciono?',
+        html: withGap(s.t), plain: s.t, answers: [a], options: ['piace', 'piacciono'], explain: PIAC_WHY[s.k], say: fill(s.t, a)};
+    });
+  },
+  art() {
+    return shuffle(NOUNS.slice()).map((n, i) => {
+      if (i % 2) return {sec: 'art', kind: 'choice', lang: 'it', label: 'Welcher bestimmte Artikel passt?',
+        html: `${GAP} ${esc(n.s)}`, plain: `___ ${n.s}`, answers: [n.a], options: ['il', 'lo', 'la', "l'"],
+        explain: n.note, say: fullSg(n)};
+      return {sec: 'art', kind: 'type', lang: 'it', label: 'Bilde den Plural (mit Artikel)',
+        html: `<b>${esc(fullSg(n))}</b> → ${GAP}`, plain: `${fullSg(n)} → ___`, answers: [`${n.pa} ${n.p}`],
+        explain: n.note, say: `${n.pa} ${n.p}`};
+    });
+  },
+  days() {
+    return shuffle(DAYS.map((d, i) => {
+      if (Math.random() < .5) return {sec: 'days', kind: 'type', lang: 'it', label: 'Wie heißt der Wochentag auf Italienisch? (mit Artikel)',
+        html: `🇩🇪 <b>${d[0]}</b>`, plain: d[0], answers: [`${d[1]} ${d[2]}`],
+        mostly: [{t: d[2], note: `Mit Artikel: <b>${d[1]} ${d[2]}</b>`}], explain: DAYS_EXPL, say: `${d[1]} ${d[2]}`};
+      const before = Math.random() < .5, j = (i + (before ? -1 : 1) + 7) % 7;
+      return {sec: 'days', kind: 'choice', lang: 'it', label: before ? 'Welcher Tag kommt davor?' : 'Welcher Tag kommt danach?',
+        html: before ? `${GAP} → <b>${d[1]} ${d[2]}</b>` : `<b>${d[1]} ${d[2]}</b> → ${GAP}`, plain: before ? `___ → ${d[2]}` : `${d[2]} → ___`,
+        answers: [DAYS[j][2]], options: options(DAYS[j][2], DAYS.map(x => x[2])), explain: DAYS_EXPL, say: DAYS[j][2]};
+    }));
+  },
+  conj() {
+    const out = [], seen = new Set();
+    while (out.length < 30) {
+      const v = Math.random() < .7 ? pick(CONJ_MAIN) : pick(CONJ_OTHER), p = Math.random() * 6 | 0;
+      if (seen.has(v + p)) continue; seen.add(v + p);
+      const a = VERBS[v].f[p];
+      out.push({sec: 'conj', kind: 'type', lang: 'it', label: 'Konjugiere im Präsens',
+        html: `<b>${v}</b> <span class="de">(${VERBS[v].de})</span><br>${PERS[p]} ${GAP}`, plain: `${v}: ${PERS[p]} ___`,
+        answers: [a], strip: [PERS[p], 'lui', 'lei'], explain: verbTable(v, p), say: a});
+    }
+    return out;
+  }
+};
+function interleave(a, b) { const r = []; while (a.length || b.length) { if (a.length) r.push(a.shift()); if (b.length) r.push(b.shift()); } return r; }
+
+/* =====================================================================
+   STORAGE
+   ===================================================================== */
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('it3t_' + k); return v ? JSON.parse(v) : d; } catch { return d; } },
+  set(k, v) { try { localStorage.setItem('it3t_' + k, JSON.stringify(v)); } catch {} }
+};
+let totalXp = store.get('xp', 0);
+
+/* =====================================================================
+   SOUND & SPEECH
+   ===================================================================== */
+let actx;
+function beep(kind) {
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    const notes = kind === 'ok' ? [660, 880] : kind === 'mostly' ? [660, 740] : [220, 180];
+    notes.forEach((f, i) => {
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = kind === 'bad' ? 'square' : 'sine'; o.frequency.value = f;
+      const t0 = actx.currentTime + i * .11;
+      g.gain.setValueAtTime(.0001, t0); g.gain.exponentialRampToValueAtTime(.18, t0 + .02); g.gain.exponentialRampToValueAtTime(.0001, t0 + .16);
+      o.connect(g).connect(actx.destination); o.start(t0); o.stop(t0 + .18);
+    });
+  } catch {}
+}
+function speak(text) {
+  try {
+    if (!('speechSynthesis' in window) || !text) return;
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'it-IT'; u.rate = .9;
+    const v = speechSynthesis.getVoices().find(v => v.lang.startsWith('it'));
+    if (v) u.voice = v;
+    speechSynthesis.speak(u);
+  } catch {}
+}
+
+/* =====================================================================
+   HOME
+   ===================================================================== */
+const sum = k => SECTIONS.reduce((s, x) => s + x[k], 0);
+function renderHome() {
+  $('fullN').textContent = `Alle 9 Aufgaben · ${sum('full')} Fragen · mit Note`;
+  $('quickN').textContent = `Von allem etwas · ${sum('quick')} Fragen`;
+  const best = store.get('best_full', null);
+  $('stBest').textContent = best === null ? '–' : best + '%';
+  $('stRuns').textContent = store.get('runs', 0);
+  $('stXp').textContent = totalXp;
+  $('secGrid').innerHTML = SECTIONS.map((s, i) => {
+    const b = store.get('best_' + s.key, null);
+    return `<button type="button" class="opt" data-sec="${s.key}">${b !== null ? `<span class="best">${b}%</span>` : ''}` +
+      `<span class="ic">${s.icon}</span>${i + 1}. ${esc(s.it)}<small>${esc(s.de)}</small></button>`;
+  }).join('');
+}
+$('secGrid').addEventListener('click', e => { const b = e.target.closest('[data-sec]'); if (b) start('practice', b.dataset.sec); });
+
+/* =====================================================================
+   LESSON
+   ===================================================================== */
+let L;
+function buildQueue(mode, secKey) {
+  if (mode === 'practice') return GEN[secKey]().slice(0, 10);
+  // Test: sections in the order of the real test
+  return SECTIONS.flatMap(s => GEN[s.key]().slice(0, s[mode]));
+}
+function start(mode, secKey) {
+  const qs = buildQueue(mode, secKey);
+  L = {mode, secKey, queue: qs.slice(), total: qs.length, done: 0, streak: 0, best: 0, xp: 0,
+       first: new Map(), mistakes: [], state: 'ask', sel: null};
+  qs.forEach((q, i) => q.id = i);
+  show('lesson');
+  nextQ();
+}
+const cur = () => L.queue[0];
+
+function nextQ() {
+  if (!L.queue.length) return finish();
+  L.state = 'ask'; L.sel = null;
+  const q = cur(), s = SEC[q.sec];
+  setFooter('', '', '');
+  $('progress').style.width = (L.done / L.total * 100) + '%';
+  $('secTag').textContent = `${s.icon} ${s.n} · ${s.it}`;
+  $('qLabel').textContent = q.label;
+  $('qText').innerHTML = q.html;
+  const isType = q.kind === 'type';
+  $('typeBox').style.display = isType ? '' : 'none';
+  $('choiceBox').style.display = isType ? 'none' : 'grid';
+  $('actionRow').innerHTML = `<button class="btn ghost" id="skipBtn">Weiß nicht</button><button class="btn" id="checkBtn" disabled>Prüfen</button>`;
+  $('skipBtn').onclick = () => check(true);
+  $('checkBtn').onclick = () => check(false);
+  if (isType) {
+    const ta = $('answer');
+    ta.value = ''; ta.disabled = false;
+    ta.placeholder = q.lang === 'de' ? 'Auf Deutsch eintippen…' : 'Scrivi in italiano…';
+    renderChars(q.lang);
+    setTimeout(() => { try { ta.focus({preventScroll: true}); } catch {} }, 50);
+  } else {
+    $('choiceBox').style.gridTemplateColumns = q.options.length === 2 ? '1fr 1fr' : 'repeat(2,1fr)';
+    $('choiceBox').innerHTML = q.options.map((o, i) =>
+      `<button type="button" class="choice" data-v="${esc(o)}"><kbd>${i + 1}</kbd>${esc(o)}</button>`).join('');
+  }
+  if (q.sayFirst) setTimeout(() => speak(q.say), 150);
+}
+$('choiceBox').addEventListener('click', e => {
+  const b = e.target.closest('.choice'); if (!b || L.state !== 'ask') return;
+  selectChoice(b.dataset.v);
+});
+function selectChoice(v) {
+  L.sel = v;
+  $('choiceBox').querySelectorAll('.choice').forEach(c => c.classList.toggle('sel', c.dataset.v === v));
+  $('checkBtn').disabled = false;
+  const gap = $('gap'); if (gap) gap.textContent = v;
+}
+function renderChars(lang) {
+  const chars = lang === 'de' ? ['ä', 'ö', 'ü', 'ß'] : ['à', 'è', 'é', 'ì', 'ò', 'ù', "'"];
+  $('chars').innerHTML = chars.map(c => `<button type="button">${c}</button>`).join('');
+  $('chars').querySelectorAll('button').forEach(b => {
+    b.addEventListener('mousedown', e => e.preventDefault());
+    b.onclick = () => {
+      const ta = $('answer'); if (ta.disabled) return;
+      const s = ta.selectionStart ?? ta.value.length, e = ta.selectionEnd ?? ta.value.length;
+      ta.value = ta.value.slice(0, s) + b.textContent + ta.value.slice(e);
+      ta.selectionStart = ta.selectionEnd = s + 1; ta.focus(); onInput();
+    };
+  });
+}
+function onInput() { const b = $('checkBtn'); if (b) b.disabled = !$('answer').value.trim(); }
+$('answer').addEventListener('input', onInput);
+$('answer').addEventListener('keydown', e => {
+  if (e.key === 'Enter') {
+    e.preventDefault();
+    if (L.state === 'ask' && $('answer').value.trim()) check(false);
+    else if (L.state === 'fb') advance();
+  }
+});
+document.addEventListener('keydown', e => {
+  if (!$('lesson').classList.contains('active') || e.target === $('answer')) return;
+  if ($('quitModal').classList.contains('show')) return;
+  const q = cur();
+  if (L.state === 'ask' && q && q.kind === 'choice' && /^[1-4]$/.test(e.key) && q.options[+e.key - 1]) { selectChoice(q.options[+e.key - 1]); return; }
+  if (e.target.closest && e.target.closest('button, a, input, textarea, select')) return;
+  if (e.key === 'Enter') {
+    if (L.state === 'fb') { e.preventDefault(); advance(); }
+    else if (L.state === 'ask' && L.sel) { e.preventDefault(); check(false); }
+  }
+});
+function setFooter(cls, title, body) {
+  $('footer').className = 'footer' + (cls ? ' ' + cls : '');
+  $('fbTitle').innerHTML = title; $('fbBody').innerHTML = body;
+}
+
+function check(skipped) {
+  if (L.state !== 'ask') return;
+  const q = cur();
+  let r;
+  if (skipped) r = {level: 'bad', notes: [], target: q.answers[0]};
+  else if (q.kind === 'choice') r = {level: L.sel === q.answers[0] ? 'ok' : 'bad', notes: [], target: q.answers[0]};
+  else r = q.lenient ? gradeLenient($('answer').value, q.answers, q.lang) : gradeStrict($('answer').value, q);
+
+  if (q.kind === 'type') { $('answer').disabled = true; try { $('answer').blur(); } catch {} }
+  else $('choiceBox').querySelectorAll('.choice').forEach(c => {
+    c.disabled = true;
+    if (c.dataset.v === q.answers[0]) c.classList.add('right');
+    else if (c.dataset.v === L.sel) c.classList.add('wrong');
+  });
+  const gap = $('gap');
+  if (gap) { gap.textContent = r.target; gap.className = 'gap ' + r.level; }
+
+  if (!L.first.has(q.id)) L.first.set(q.id, {sec: q.sec, level: r.level});
+  const expl = q.explain ? `<div class="explain">💡 ${q.explain}</div>` : '';
+  if (r.level === 'ok') {
+    L.streak++; L.xp += 10;
+    const praise = pick(['Super!', 'Ausgezeichnet!', 'Perfetto!', 'Bravo!', 'Richtig!', 'Fantastico!']);
+    const others = q.lenient && q.answers.length > 1 ? `Auch richtig: ${q.answers.filter(a => a !== r.target).map(esc).join(' / ')}` : '';
+    setFooter('ok', '✅ ' + praise, others);
+  } else if (r.level === 'mostly') {
+    L.streak++; L.xp += 7;
+    setFooter('mostly', '🟡 Fast richtig!', `${r.notes.join(' · ')}<br>Richtig: <b>${esc(r.target)}</b>${expl}`);
+  } else {
+    L.streak = 0;
+    const all = q.lenient ? q.answers.map(esc).join(' / ') : esc(q.answers[0]);
+    setFooter('bad', skipped ? '💡 Lösung:' : '❌ Leider falsch',
+      (r.notes.length ? r.notes.join(' · ') + '<br>' : '') + `Richtig: <b>${all}</b>${expl}`);
+    $('qView').classList.add('shake'); setTimeout(() => $('qView').classList.remove('shake'), 400);
+    if (!L.mistakes.some(m => m.id === q.id)) L.mistakes.push({id: q.id, plain: q.plain, a: q.answers[0], sec: q.sec});
+  }
+  L.best = Math.max(L.best, L.streak);
+  updateStreak(); beep(r.level);
+  L.lastGood = r.level !== 'bad';
+  L.state = 'fb';
+  const cls = r.level === 'ok' ? '' : r.level === 'mostly' ? 'yellow' : 'red';
+  $('actionRow').innerHTML = `<button class="btn ${cls}" id="contBtn">Weiter</button>`;
+  $('contBtn').onclick = advance;
+  setTimeout(() => { try { $('contBtn').focus({preventScroll: true}); } catch {} }, 30);
+  if (!q.sayFirst) speak(q.say);
+}
+function advance() {
+  const item = L.queue.shift();
+  if (L.lastGood || L.mode !== 'practice') L.done++;
+  else L.queue.splice(Math.min(L.queue.length, 2 + (Math.random() * 3 | 0)), 0, item); // practice: wrong ones come back
+  nextQ();
+}
+function updateStreak() {
+  const s = $('streak');
+  s.textContent = '🔥 ' + L.streak;
+  s.classList.toggle('dim', L.streak === 0);
+  if (L.streak) { s.classList.remove('pop'); void s.offsetWidth; s.classList.add('pop'); }
+}
+
+/* =====================================================================
+   RESULT
+   ===================================================================== */
+const MOTIV = {
+  1: {title: 'Perfetto! Sehr gut!', emoji: '🏆', color: '#58cc02',
+      msgs: ['Du bist bestens vorbereitet für die Schularbeit! 🇮🇹', 'Wow – alles sitzt. Der Einser wartet!', 'So sieht ein Sehr gut aus!'],
+      it: ['Sei un campione! 🥇', 'Bravissimo/-a!', 'Che spettacolo!']},
+  2: {title: 'Bravo! Gut gemacht!', emoji: '🎉', color: '#58cc02',
+      msgs: ['Fast perfekt – schau dir nur noch die Fehler an.', 'Starke Leistung! Noch eine Runde und es ist ein Einser.', 'Super! Die meisten Aufgaben sitzen schon.'],
+      it: ['Molto bene!', 'Ottimo lavoro!', 'Continua così!']},
+  3: {title: 'Bene! Befriedigend', emoji: '😊', color: '#1cb0f6',
+      msgs: ['Guter Fortschritt! Übe die Aufgaben mit kurzen Balken einzeln.', 'Du bist auf dem richtigen Weg – dranbleiben!', 'Mit einer weiteren Runde wird es noch besser!'],
+      it: ['Bene, avanti così!', 'Ce la fai!', 'Piano piano si va lontano.']},
+  4: {title: 'Geschafft! Genügend', emoji: '💪', color: '#ffc800',
+      msgs: ['Das war ein Anfang! Übe die schwachen Aufgaben unten einzeln.', 'Nicht aufgeben – Übung macht den Meister!', 'Die Hälfte sitzt schon. Gleich nochmal?'],
+      it: ['Non mollare!', 'Forza, ancora una volta!', "Sbagliando s'impara."]},
+  5: {title: 'Weiter üben!', emoji: '📚', color: '#ff4b4b',
+      msgs: ['Kein Problem – Fehler gehören zum Lernen dazu!', 'Übe zuerst die einzelnen Aufgaben und probier dann den Test nochmal.', 'Jeder Profi hat mal klein angefangen. Du schaffst das!'],
+      it: ["Sbagliando s'impara!", 'Coraggio!', 'Ancora una volta – dai!']}
+};
+const NAMES = {1: 'Sehr gut', 2: 'Gut', 3: 'Befriedigend', 4: 'Genügend', 5: 'Nicht genügend'};
+const pts = l => l === 'ok' ? 1 : l === 'mostly' ? .75 : 0;
+const color = p => p >= 80 ? 'var(--green)' : p >= 50 ? 'var(--yellow)' : 'var(--red)';
+
+function finish() {
+  $('progress').style.width = '100%';
+  try { speechSynthesis.cancel(); } catch {}
+  const res = [...L.first.values()];
+  const nOk = res.filter(x => x.level === 'ok').length, nMostly = res.filter(x => x.level === 'mostly').length;
+  const score = res.length ? Math.round(res.reduce((s, x) => s + pts(x.level), 0) / res.length * 100) : 0;
+  const note = score >= 90 ? 1 : score >= 80 ? 2 : score >= 65 ? 3 : score >= 50 ? 4 : 5;
+  const M = MOTIV[note];
+  const bonus = score === 100 ? 20 : note <= 2 ? 10 : 0;
+  L.xp += bonus; totalXp += L.xp; store.set('xp', totalXp);
+
+  const key = L.mode === 'practice' ? 'best_' + L.secKey : 'best_' + L.mode;
+  const prev = store.get(key, null);
+  if (prev === null || score > prev) store.set(key, score);
+  if (L.mode !== 'practice') store.set('runs', store.get('runs', 0) + 1);
+
+  $('done').style.setProperty('--rc', M.color);
+  $('trophy').textContent = M.emoji;
+  $('doneTitle').textContent = M.title; $('doneTitle').style.color = M.color;
+  $('dGrade').textContent = `Note ${note} – ${NAMES[note]}`;
+  $('dRecord').textContent = prev !== null && score > prev ? `🎖️ Neuer Rekord! (vorher ${prev}%)` : '';
+  $('nOk').textContent = nOk; $('nMostly').textContent = nMostly; $('nBad').textContent = res.length - nOk - nMostly;
+  $('dMotiv').innerHTML = `${pick(M.msgs)}<i>🇮🇹 ${pick(M.it)}</i><i>⚡ +${L.xp} XP</i>`;
+
+  // Per-section breakdown (tests only)
+  const secs = SECTIONS.map(s => {
+    const r = res.filter(x => x.sec === s.key);
+    return r.length ? {s, got: r.reduce((a, x) => a + pts(x.level), 0), n: r.length} : null;
+  }).filter(Boolean);
+  $('secBox').style.display = L.mode === 'practice' ? 'none' : '';
+  $('secList').innerHTML = secs.map(({s, got, n}) => {
+    const p = Math.round(got / n * 100);
+    return `<div class="secrow"><span class="nm">${s.icon} ${esc(s.it)}</span><span class="bb"><i style="width:${p}%;background:${color(p)}"></i></span>` +
+      `<span class="v">${+got.toFixed(2)}/${n}</span></div>`;
+  }).join('');
+
+  $('mistBox').style.display = L.mistakes.length ? '' : 'none';
+  $('mistList').innerHTML = L.mistakes.map(m =>
+    `<li>${SEC[m.sec].icon} <span class="it">${esc(m.plain)}</span> → <span class="a">${esc(m.a)}</span></li>`).join('');
+  $('againBtn').textContent = L.mode === 'practice' ? 'Nochmal üben' : 'Neuer Test';
+  show('done');
+  const ring = $('ring'), t0 = performance.now(), dur = 1100;
+  (function tick(t) {
+    const k = Math.min(1, (t - t0) / dur), v = Math.round(score * (1 - Math.pow(1 - k, 3)));
+    ring.style.setProperty('--p', v); $('dScore').textContent = v;
+    if (k < 1) requestAnimationFrame(tick);
+  })(t0);
+  if (note <= 2) confetti();
+  try { beep('ok'); setTimeout(() => beep(note <= 3 ? 'ok' : 'mostly'), 220); } catch {}
+}
+function confetti() {
+  const c = $('confetti'), ctx = c.getContext('2d');
+  const W = c.width = innerWidth, H = c.height = innerHeight;
+  const cols = ['#58cc02', '#ffc800', '#1cb0f6', '#ff4b4b', '#ce82ff', '#ffffff', '#009246', '#ce2b37'];
+  const P = Array.from({length: 140}, () => ({x: Math.random() * W, y: -20 - Math.random() * H * .6, vx: (Math.random() - .5) * 3,
+    vy: 2 + Math.random() * 3, r: 4 + Math.random() * 5, a: Math.random() * 6, va: (Math.random() - .5) * .3, c: pick(cols)}));
+  const end = performance.now() + 3500;
+  (function f(t) {
+    ctx.clearRect(0, 0, W, H);
+    P.forEach(p => { p.x += p.vx; p.y += p.vy; p.a += p.va; ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a);
+      ctx.fillStyle = p.c; ctx.fillRect(-p.r / 2, -p.r / 4, p.r, p.r / 2); ctx.restore(); });
+    if (t < end && $('done').classList.contains('active')) requestAnimationFrame(f); else ctx.clearRect(0, 0, W, H);
+  })(performance.now());
+}
+
+/* =====================================================================
+   WIRING
+   ===================================================================== */
+$('fullBtn').onclick = () => start('full');
+$('quickBtn').onclick = () => start('quick');
+$('againBtn').onclick = () => start(L.mode, L.secKey);
+$('homeBtn').onclick = () => { renderHome(); show('home'); };
+$('quitBtn').onclick = () => $('quitModal').classList.add('show');
+$('keepBtn').onclick = () => $('quitModal').classList.remove('show');
+$('reallyQuit').onclick = () => { $('quitModal').classList.remove('show'); try { speechSynthesis.cancel(); } catch {} renderHome(); show('home'); };
+try { speechSynthesis.getVoices(); } catch {}
+renderHome();
+</script>
+</body>
+</html>
