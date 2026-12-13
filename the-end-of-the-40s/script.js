@@ -17,6 +17,7 @@
   const askSure = document.getElementById('sure');
   const nameInput = document.getElementById('who-name');
   let isChanging = false;
+  let villain = ''; // the name typed into the first arrest question
 
   document.getElementById('share').addEventListener('click', share);
   askName.addEventListener('close', onNameClosed);
@@ -136,16 +137,26 @@
 
   function onNameClosed() {
     if (!takeConfirmation(askName)) return;
-    const name = nameInput.value.replace(/\s+/g, ' ').trim();
-    for (const el of document.querySelectorAll('.by')) el.textContent = name;
+    villain = nameInput.value.replace(/\s+/g, ' ').trim();
+    for (const el of document.querySelectorAll('.by')) el.textContent = villain;
     askSure.showModal();
   }
 
+  // GoatCounter events: "verhaftet" counts all arrests; "verhaftet von <name>" who arrested,
+  // "fast verhaftet von <name>" who typed a name and then backed out at the second question.
   function onSureClosed() {
-    if (!takeConfirmation(askSure)) return;
-    // Counts the arrest in GoatCounter, without the name. Skipped if GoatCounter is blocked.
-    window.goatcounter?.count?.({ path: 'verhaftet', title: 'Verhaftet', event: true });
+    if (!takeConfirmation(askSure)) {
+      countEvent(`fast verhaftet von ${villain}`);
+      return;
+    }
+    countEvent('verhaftet');
+    countEvent(`verhaftet von ${villain}`);
     changePage(invitation, arrested);
+  }
+
+  // Skipped if GoatCounter is blocked or not loaded yet.
+  function countEvent(name) {
+    window.goatcounter?.count?.({ path: name, title: name, event: true });
   }
 
   function random(min, max) {
