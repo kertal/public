@@ -22,6 +22,8 @@
   <meta property="og:locale" content="de_AT">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="style.css">
+  <!-- GoatCounter: counts page views, and each arrest as the event "verhaftet" (no names). -->
+  <script data-goatcounter="https://kertal.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
 <body>
   <main>
@@ -86,7 +88,12 @@
         document.querySelectorAll('.by').forEach((el) => { el.textContent = name; });
         sure.showModal();
       };
-      sure.onclose = () => { if (confirmed(sure)) change(invitation, arrested); };
+      sure.onclose = () => {
+        if (!confirmed(sure)) return;
+        // Count the arrest in GoatCounter (without the name). Does nothing if GoatCounter is blocked or not loaded.
+        window.goatcounter?.count?.({ path: 'verhaftet', title: 'Verhaftet', event: true });
+        change(invitation, arrested);
+      };
       $('release').onclick = () => change(arrested, invitation);
 
       const rand = (min, max) => min + Math.random() * (max - min);
