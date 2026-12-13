@@ -22,6 +22,17 @@
   <meta property="og:locale" content="de_AT">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="style.css">
+  <!-- Retro styles, chosen in the "Stil" menu at the bottom. -->
+  <link rel="stylesheet" href="themes.css">
+  <script>
+    // Apply the style chosen earlier (or ?style=... in the address) before the page is drawn.
+    (function () {
+      var names = ['pascal', 'nes', 'winamp', 'win95', 'terminal'];
+      var wanted = (location.search.match(/[?&]style=([a-z0-9]+)/) || [])[1];
+      try { wanted = wanted || localStorage.getItem('style'); } catch (e) {}
+      if (names.indexOf(wanted) !== -1) document.documentElement.setAttribute('data-theme', wanted);
+    })();
+  </script>
   <script defer src="script.js"></script>
   <script defer src="game.js"></script>
   <!-- GoatCounter: counts page views; each arrest as the events "verhaftet" and "verhaftet von <name>", a cancelled one as "fast verhaftet von <name>" (the name typed into the first question); each game round as "spiel gestartet", then "level-50" and "gewonnen nach <n> Sekunden", or "spiel verloren". -->
@@ -73,6 +84,19 @@
     </div>
   </article>
   </main>
+  <!-- Style menu: each option is a block in themes.css. -->
+  <nav class="styles">
+    <label>Stil
+      <select id="style">
+        <option value="">Standard</option>
+        <option value="pascal">Turbo Pascal</option>
+        <option value="nes">8-Bit-Konsole</option>
+        <option value="winamp">Winamp</option>
+        <option value="win95">Windows 95</option>
+        <option value="terminal">Terminal</option>
+      </select>
+    </label>
+  </nav>
   <!-- The two questions before the arrest. The browser opens and closes them and handles focus, Escape and the required name; "ok" is the returnValue of the confirming button. -->
   <dialog class="ask" id="who" aria-labelledby="who-q" closedby="any">
     <form method="dialog">

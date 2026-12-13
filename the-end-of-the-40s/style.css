@@ -1,5 +1,6 @@
 /* Customize the design here. No external fonts or libraries required. */
 :root {
+  --page: #fff; /* background around the page; the retro styles in themes.css change these variables */
   --paper: #fff;
   --ink: #141414;
   --muted: #454545;
@@ -9,12 +10,14 @@
   --gutter: clamp(24px, 6vw, 72px);
   --headline-size: clamp(24px, 7.5vw, 64px);
   --photo-ratio: 4 / 5;
+  --link: inherit;
+  --photo-filter: grayscale(100%);
   --gap: clamp(24px, 4.5vw, 44px); /* visible space image-headline and headline-text */
 }
 * { box-sizing: border-box; }
 body {
   margin: 0;
-  background: var(--paper);
+  background: var(--page);
   color: var(--ink);
   -webkit-font-smoothing: antialiased;
 }
@@ -29,7 +32,7 @@ body {
   aspect-ratio: var(--photo-ratio);
   object-fit: cover;
   object-position: center;
-  filter: grayscale(100%);
+  filter: var(--photo-filter);
 }
 h1 {
   margin: calc(var(--gap) - .1em) 0 0; /* minus the empty space above the capitals */
@@ -54,7 +57,7 @@ h1 {
   font: inherit;
   letter-spacing: inherit;
   cursor: pointer;
-  color: inherit;
+  color: var(--link);
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: .25em;
@@ -77,6 +80,7 @@ h1 {
 .flying, .flying body { overflow: hidden; }
 .shreds { position: relative; filter: none; }
 .shreds div { position: absolute; background-repeat: no-repeat; }
+[data-theme] .shreds div { filter: var(--photo-filter); } /* keep a style's photo tint while the pieces fly */
 .word { display: inline-block; white-space: nowrap; }
 .letter { display: inline-block; }
 /* Question boxes (native <dialog>) */
@@ -207,3 +211,39 @@ h1 {
 .credits dt { font-weight: 700; }
 .credits dd { margin: 0 0 12px; }
 .credits-note { font-size: 14px; color: var(--muted); }
+/* "Stil" menu below the pages; the styles themselves are in themes.css. */
+.styles {
+  width: min(calc(100% - 2 * var(--gutter)), var(--max-width));
+  margin: 0 auto;
+  padding-bottom: clamp(24px, 5vw, 48px);
+  font: 400 clamp(12px, 1.7vw, 15px)/1.8 var(--detail-font);
+  letter-spacing: .045em;
+  color: var(--muted);
+}
+.styles select {
+  margin-left: .5em;
+  padding: 4px 8px;
+  border: 1px solid currentColor;
+  border-radius: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+}
+.page { padding-bottom: clamp(16px, 3vw, 32px); }
+/* ASCII-art version of a photo, for styles that set --photo-ascii: 1 (see themes.css); script.js writes it.
+   One line is ASCII_COLS characters wide; the font size makes that exactly the page's width (100cqi). */
+.has-ascii img.photograph { display: none; }
+.ascii {
+  margin: 0;
+  overflow: hidden;
+  color: var(--ascii-color, var(--ink));
+  font-family: var(--detail-font);
+  font-size: calc(100cqi / var(--ascii-line-em));
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0;
+  text-transform: none;
+  white-space: pre;
+}
+.ascii span { display: block; }
+.photograph[hidden] + .ascii { display: none; } /* while the countdown is shown */
