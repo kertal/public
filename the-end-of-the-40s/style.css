@@ -61,6 +61,18 @@ h1 {
 }
 .details :is(a, button):is(:hover, :focus-visible) { color: var(--ink); }
 .details .actions { margin-top: 1.2em; }
+/* Little red dot on "Verhaften", like an unread notification. Hidden while the page flies apart. */
+.alert::after {
+  content: "";
+  display: inline-block;
+  width: .3em;
+  height: .3em;
+  margin-left: .05em;
+  vertical-align: .55em;
+  border-radius: 50%;
+  background: #e10600;
+}
+.flying .alert::after { visibility: hidden; }
 /* "Verhaften": pieces of the page while it flies apart and back together. */
 .flying, .flying body { overflow: hidden; }
 .shreds { position: relative; filter: none; }
