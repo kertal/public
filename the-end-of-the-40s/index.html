@@ -22,6 +22,16 @@
   <meta property="og:locale" content="de_AT">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="themes.css">
+  <script>
+    // Apply the style chosen earlier (or ?style=... in the address) before the page is drawn.
+    (function () {
+      var names = ['pascal', 'nes', 'winamp', 'win95', 'terminal'];
+      var wanted = (location.search.match(/[?&]style=([a-z0-9]+)/) || [])[1];
+      try { wanted = wanted || localStorage.getItem('style'); } catch (e) {}
+      if (names.indexOf(wanted) !== -1) document.documentElement.setAttribute('data-theme', wanted);
+    })();
+  </script>
 </head>
 <body>
   <main class="invitation">
@@ -35,6 +45,19 @@
       <p class="actions"><a href="event.ics" download="das-ende-der-40er-zone.ics">Termin speichern</a> · <a id="share" href="#">Teilen</a> · <a id="arrest" href="#">Matthias verhaften</a></p>
     </footer>
   </main>
+  <!-- Style menu: each option is a block in themes.css. -->
+  <nav class="styles">
+    <label>Stil
+      <select id="style">
+        <option value="">Standard</option>
+        <option value="pascal">Turbo Pascal</option>
+        <option value="nes">8-Bit-Konsole</option>
+        <option value="winamp">Winamp</option>
+        <option value="win95">Windows 95</option>
+        <option value="terminal">Terminal</option>
+      </select>
+    </label>
+  </nav>
   <script>
     (function () {
       var main = document.querySelector('.invitation');
@@ -56,6 +79,15 @@
             '</footer>'
         }
       };
+
+      // "Stil" menu: switches the look by setting data-theme on <html> and remembers the choice.
+      var styleMenu = document.getElementById('style');
+      styleMenu.value = document.documentElement.getAttribute('data-theme') || '';
+      styleMenu.addEventListener('change', function () {
+        if (styleMenu.value) document.documentElement.setAttribute('data-theme', styleMenu.value);
+        else document.documentElement.removeAttribute('data-theme');
+        try { localStorage.setItem('style', styleMenu.value); } catch (e) {}
+      });
 
       // One click handler for all links, so they keep working after the page is rebuilt.
       document.addEventListener('click', function (e) {
