@@ -9,6 +9,8 @@
   const SHARE_FEEDBACK_MS = 2000;
 
   const invitation = document.getElementById('invitation');
+  // The brunch time, from the invitation text, so the countdown follows when the date there is changed.
+  const BRUNCH_START = Date.parse(invitation.querySelector('.details time').dateTime);
   const arrested = document.getElementById('arrested');
   const game = document.getElementById('game');
   const askName = document.getElementById('who');
@@ -22,6 +24,86 @@
   document.getElementById('release').addEventListener('click', () => changePage(arrested, invitation));
   document.getElementById('play').addEventListener('click', () => changePage(invitation, game));
   document.getElementById('game-back').addEventListener('click', () => changePage(game, invitation));
+
+  // "Countdown": swaps the photo for the time left until the brunch, in milliseconds;
+  // "Umrechnen" steps through other units (COUNTDOWN_UNITS) and back. The link again brings the photo back.
+  const photo = invitation.querySelector('.photograph');
+  const countdown = document.getElementById('countdown');
+  const countdownLink = document.getElementById('countdown-link');
+  const countdownValue = document.getElementById('countdown-value');
+  const countdownUnit = document.getElementById('countdown-unit');
+  const countdownConvert = document.getElementById('countdown-convert');
+  let countdownUnitIndex = 0;
+  let countdownFrame = 0;
+
+  countdownLink.addEventListener('click', () => showCountdown(countdown.hidden));
+  countdownConvert.addEventListener('click', () => {
+    countdownUnitIndex = (countdownUnitIndex + 1) % COUNTDOWN_UNITS.length;
+    updateCountdown();
+  });
+  // Bring the photo back before the page flies apart: fly() copies the page right after "pageclose",
+  // and shredPhoto cuts the photo of that copy into the flying pieces.
+  invitation.addEventListener('pageclose', () => showCountdown(false));
+
+  function showCountdown(show) {
+    countdown.hidden = !show;
+    photo.hidden = show;
+    countdownLink.textContent = show ? 'Foto' : 'Countdown';
+    countdownLink.setAttribute('aria-expanded', String(show));
+    cancelAnimationFrame(countdownFrame);
+    if (!show) return;
+    tickCountdown();
+    if (countdown.getBoundingClientRect().top < 0) countdown.scrollIntoView({ behavior: 'smooth' });
+  }
+
+  // Every frame, so the milliseconds run; the browser pauses this in background tabs.
+  // Once the brunch has started, "Jetzt!" stays and the loop ends.
+  function tickCountdown() {
+    if (updateCountdown()) countdownFrame = requestAnimationFrame(tickCountdown);
+  }
+
+  // The units "Umrechnen" steps through, starting with milliseconds; each turns the milliseconds left into a value and a unit.
+  const MS_PER_HOUR = 3600000;
+  const MS_PER_50_YEARS = 50 * 365.2425 * 24 * MS_PER_HOUR;
+  const SPEED_KMH = 49; // 49 in the 40 zone: Matthias (49) speeding, as in the arrest notice
+  const HEARTBEATS_PER_MINUTE = 70;
+  const COUNTDOWN_UNITS = [
+    (left) => [left.toLocaleString('de-DE'), 'Millisekunden bis zum Brunch'],
+    (left) => [readableTime(left), 'bis zum Brunch'],
+    (left) => [decimal(left / MS_PER_HOUR * SPEED_KMH, 3), `Kilometer mit ${SPEED_KMH} km/h durch die 40er-Zone bis zum Brunch`],
+    (left) => [Math.floor(left / 60000 * HEARTBEATS_PER_MINUTE).toLocaleString('de-DE'), `Herzschläge (bei ${HEARTBEATS_PER_MINUTE} pro Minute) bis zum Brunch`],
+    (left) => [`${decimal(left / MS_PER_50_YEARS * 100, 9)} %`, 'von 50 Jahren bis zum Brunch'],
+  ];
+  const READABLE_UNIT = 1; // shown on several lines, a little smaller
+
+  function decimal(number, digits) {
+    return number.toLocaleString('de-DE', { minimumFractionDigits: digits, maximumFractionDigits: digits });
+  }
+
+  // Days, hours, minutes and seconds, one per line.
+  function readableTime(left) {
+    const seconds = Math.floor(left / 1000);
+    const parts = [
+      [Math.floor(seconds / 86400), 'Tag', 'Tage'],
+      [Math.floor(seconds / 3600) % 24, 'Stunde', 'Stunden'],
+      [Math.floor(seconds / 60) % 60, 'Minute', 'Minuten'],
+      [seconds % 60, 'Sekunde', 'Sekunden'],
+    ];
+    while (parts.length > 1 && parts[0][0] === 0) parts.shift(); // no "0 Tage" on the last day
+    return parts.map(([n, one, many]) => `${n} ${n === 1 ? one : many}`).join('\n');
+  }
+
+  // Shows the time left; returns whether there is any, i.e. whether the countdown still runs.
+  function updateCountdown() {
+    const left = BRUNCH_START - Date.now();
+    const running = left > 0;
+    const [value, unit] = running ? COUNTDOWN_UNITS[countdownUnitIndex](left) : ['Jetzt!', 'Es ist so weit'];
+    countdown.classList.toggle('readable', running && countdownUnitIndex === READABLE_UNIT);
+    countdownConvert.hidden = !running; // nothing left to convert
+    if (countdownValue.textContent !== value) countdownValue.textContent = value;
+    if (countdownUnit.textContent !== unit) countdownUnit.textContent = unit;
+    return running;
+  }
 
   // "Teilen": the device's own share sheet; where there is none, copy the link instead.
   async function share(event) {

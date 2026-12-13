@@ -154,3 +154,46 @@ h1 {
   appearance: none;
 }
 .game-controls button:active { background: var(--ink); color: var(--paper); }
+/* "Countdown": shown in place of the photo, in the same box. Its sizes follow the page's width (cqi),
+   which is the box's width: an element's own cqi refers to the container around it, so .page is the container. */
+.page { container-type: inline-size; }
+.countdown {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 4cqi;
+  aspect-ratio: var(--photo-ratio);
+  padding: 6cqi;
+  border: 1px solid var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+  text-align: center;
+  font: 400 clamp(13px, 4.2cqi, 22px)/1.4 var(--detail-font);
+  letter-spacing: .045em;
+}
+.countdown[hidden], .countdown [hidden], .photograph[hidden] { display: none; }
+.countdown p { margin: 0; }
+.countdown-value {
+  font-family: var(--headline-font);
+  font-size: 12cqi;
+  line-height: 1.05;
+  letter-spacing: -.02em;
+  font-variant-numeric: tabular-nums; /* digits of equal width, so the number does not jitter */
+  white-space: pre-line; /* the readable version has one unit per line */
+}
+.countdown.readable .countdown-value { font-size: 11cqi; }
+.countdown button {
+  margin-top: 4cqi;
+  padding: 10px 18px;
+  border: 1px solid var(--ink);
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.countdown button:is(:hover, :focus-visible) { background: var(--ink); color: var(--paper); }
