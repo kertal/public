@@ -32,12 +32,19 @@
   <article class="page" id="invitation">
     <!-- Replace photo.jpg with your own photograph. -->
     <img class="photograph" src="photo.jpg" alt="Ein Mann streckt die Arme zu einem Verkehrsschild „Ende der 40er-Zone“ empor. Foto: Polmanova">
+    <!-- Shown instead of the photo after "Countdown"; script.js fills in the time left. -->
+    <div class="countdown" id="countdown" hidden>
+      <p>Noch</p>
+      <p class="countdown-value" id="countdown-value"></p>
+      <p id="countdown-unit">Millisekunden bis zum Brunch</p>
+      <button type="button" id="countdown-convert">Umrechnen</button>
+    </div>
     <!-- Edit the headline and event details here. -->
     <h1>Das Ende der 40er Zone!</h1>
     <div class="details">
       <p>Auf in die 50er! Mit Habibis, Haweras und Familia! Geburtstagsbrunch am <time datetime="2027-01-10T12:00:00+01:00">10.01.2027 um 12 Uhr</time> im <a href="https://habibi.at/">Habibi &amp; Hawara</a>, <a href="https://www.google.com/maps/search/?api=1&amp;query=Habibi+%26+Hawara%2C+Platz+der+Sozialen+Sicherheit+1%2C+1030+Wien">Platz der Sozialen Sicherheit 1, 1030 Wien (Karte)</a>. Matthias freut sich auf euer Kommen! Tel. <a href="tel:+436766713748">0676 6713748</a>, <a href="mailto:ankertal@gmail.com">ankertal@gmail.com</a></p>
-      <!-- Calendar download, share, arrest and game. event.ics holds the calendar entry (12–18 Uhr); "Verhaften" asks two questions, then the page explodes and reassembles as the arrest notice below; "Spielen" does the same with the game page. -->
-      <p class="actions"><a href="event.ics" download="das-ende-der-40er-zone.ics">Termin speichern</a><span aria-hidden="true"> · </span><button type="button" id="share">Teilen</button><span aria-hidden="true"> · </span><button type="button" class="alert" commandfor="who" command="show-modal">Verhaften</button><span aria-hidden="true"> · </span><button type="button" class="alert" id="play">Spielen</button></p>
+      <!-- Calendar download, share, arrest and game. event.ics holds the calendar entry (12–18 Uhr); "Verhaften" asks two questions, then the page explodes and reassembles as the arrest notice below; "Spielen" does the same with the game page; "Countdown" swaps the photo for the milliseconds left until the brunch. -->
+      <p class="actions"><a href="event.ics" download="das-ende-der-40er-zone.ics">Termin speichern</a><span aria-hidden="true"> · </span><button type="button" id="share">Teilen</button><span aria-hidden="true"> · </span><button type="button" class="alert" commandfor="who" command="show-modal">Verhaften</button><span aria-hidden="true"> · </span><button type="button" class="alert" id="play">Spielen</button><span aria-hidden="true"> · </span><button type="button" id="countdown-link" aria-controls="countdown" aria-expanded="false">Countdown</button></p>
     </div>
   </article>
   <!-- The arrest notice, shown instead of the invitation after "Verhaften". .by gets the name typed into the first question. -->
