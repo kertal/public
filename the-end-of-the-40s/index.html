@@ -22,230 +22,175 @@
   <meta property="og:locale" content="de_AT">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="style.css">
+  <!-- GoatCounter: counts page views, and each arrest as the event "verhaftet" (no names). -->
+  <script data-goatcounter="https://kertal.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
 <body>
-  <main class="invitation">
+  <main>
+  <article class="page" id="invitation">
     <!-- Replace photo.jpg with your own photograph. -->
     <img class="photograph" src="photo.jpg" alt="Ein Mann streckt die Arme zu einem Verkehrsschild „Ende der 40er-Zone“ empor. Foto: Polmanova">
     <!-- Edit the headline and event details here. -->
     <h1>Das Ende der 40er Zone!</h1>
-    <footer class="details">
+    <div class="details">
       <p>Auf in die 50er! Mit Habibis, Haweras und Familia! Geburtstagsbrunch am <time datetime="2027-01-10T12:00:00+01:00">10.01.2027 um 12 Uhr</time> im <a href="https://habibi.at/">Habibi &amp; Hawara</a>, <a href="https://www.google.com/maps/search/?api=1&amp;query=Habibi+%26+Hawara%2C+Platz+der+Sozialen+Sicherheit+1%2C+1030+Wien">Platz der Sozialen Sicherheit 1, 1030 Wien (Karte)</a>. Matthias freut sich auf euer Kommen! Tel. <a href="tel:+436766713748">0676 6713748</a></p>
-      <!-- Calendar, share and "Matthias verhaften" links. event.ics holds the calendar entry (12–18 Uhr); the arrest link makes the page explode and reassemble as the arrest notice (see script below). -->
-      <p class="actions"><a href="event.ics" download="das-ende-der-40er-zone.ics">Termin speichern</a> · <a id="share" href="#">Teilen</a> · <a id="arrest" href="#">Matthias verhaften</a></p>
-    </footer>
+      <!-- Calendar download, share and arrest. event.ics holds the calendar entry (12–18 Uhr); "Verhaften" asks two questions, then the page explodes and reassembles as the arrest notice below. -->
+      <p class="actions"><a href="event.ics" download="das-ende-der-40er-zone.ics">Termin speichern</a><span aria-hidden="true"> · </span><button type="button" id="share">Teilen</button><span aria-hidden="true"> · </span><button type="button" class="alert" commandfor="who" command="show-modal">Verhaften</button></p>
+    </div>
+  </article>
+  <!-- The arrest notice, shown instead of the invitation after "Verhaften". .by gets the name typed into the first question. -->
+  <article class="page" id="arrested" hidden>
+    <img class="photograph" src="arrested.jpg" alt="Matthias in Handschellen unter dem Verkehrsschild „Ende der 40er-Zone“">
+    <h1>49-Jähriger verhaftet</h1>
+    <div class="details">
+      <p>Wien. Schock kurz vor dem 50er! Die Geburtstagsparty ist geplatzt: <span class="by"></span> ließ Matthias (49) eiskalt verhaften. Der Temposünder raste mehr als 9 Jahre lang durch die 40er-Zone – ohne jede Reue! Jetzt klickten die Handschellen. Ein Ermittler: „Auch der Witz war nicht gut.“ Es gilt die Unschuldsvermutung.</p>
+      <p class="actions"><button type="button" id="release">Verhaftung rückgängig machen</button></p>
+    </div>
+  </article>
   </main>
+  <!-- The two questions before the arrest. The browser opens and closes them and handles focus, Escape and the required name; "ok" is the returnValue of the confirming button. -->
+  <dialog class="ask" id="who" aria-labelledby="who-q" closedby="any">
+    <form method="dialog">
+      <label for="who-name" id="who-q">Wer lässt Matthias hier verhaften?</label>
+      <input id="who-name" name="name" required pattern=".*\S.*" maxlength="40" autocomplete="given-name" placeholder="Dein Name" autofocus>
+      <div class="ask-buttons"><button type="button" commandfor="who" command="close">Abbrechen</button><button value="ok">Weiter</button></div>
+    </form>
+  </dialog>
+  <dialog class="ask" id="sure" aria-labelledby="sure-q" closedby="any">
+    <form method="dialog">
+      <p id="sure-q"><span class="by"></span>, willst du wirklich Matthias verhaften? Er fährt seit mehreren Jahren zu schnell in der 40er-Zone.</p>
+      <div class="ask-buttons"><button type="button" commandfor="sure" command="close">Abbrechen</button><button value="ok" autofocus>Verhaften</button></div>
+    </form>
+  </dialog>
   <script>
-    (function () {
-      var main = document.querySelector('.invitation');
-      var busy = false;
-      var arrestedBy = '';
-      var invitationAlt = main.querySelector('.photograph').alt;
-
-      // The two faces of the page. The invitation is whatever the HTML above says.
-      var pages = {
-        invitation: { html: main.innerHTML, photo: 'photo.jpg' },
-        arrested: {
-          photo: 'arrested.jpg',
-          html:
-            '<img class="photograph" src="arrested.jpg" alt="Matthias in Handschellen unter dem Verkehrsschild „Ende der 40er-Zone“">' +
-            '<h1>49-Jähriger verhaftet</h1>' +
-            '<footer class="details">' +
-            '<p>Wien. Schock kurz vor dem 50er! Die Geburtstagsparty ist geplatzt: <span class="by"></span> ließ Matthias (49) eiskalt verhaften. Der Temposünder raste mehr als 9 Jahre lang durch die 40er-Zone – ohne jede Reue! Jetzt klickten die Handschellen. Ein Ermittler: „Auch der Witz war nicht gut.“ Es gilt die Unschuldsvermutung.</p>' +
-            '<p class="actions"><a id="release" href="#">Verhaftung rückgängig machen</a></p>' +
-            '</footer>'
-        }
-      };
-
-      // One click handler for all links, so they keep working after the page is rebuilt.
-      document.addEventListener('click', function (e) {
-        var link = e.target.closest ? e.target.closest('a') : null;
-        if (!link) return;
-        if (link.id === 'share') { e.preventDefault(); share(link); }
-        if (link.id === 'arrest') {
-          e.preventDefault();
-          ask('Wer lässt Matthias hier verhaften?', 'Weiter', true, function (name) {
-            arrestedBy = name;
-            ask(name + ', willst du wirklich Matthias verhaften? Er fährt seit mehreren Jahren zu schnell in der 40er-Zone.', 'Verhaften', false, function () { change('arrested'); });
-          });
-        }
-        if (link.id === 'release') { e.preventDefault(); change('invitation'); }
-      });
+    (() => {
+      const $ = (id) => document.getElementById(id);
+      const invitation = $('invitation'), arrested = $('arrested'), who = $('who'), sure = $('sure');
+      let busy = false;
 
       // "Teilen": opens the device's own share sheet; where there is none, copies the link instead.
-      function share(link) {
-        var text = 'Das Ende der 40er Zone! ' + document.querySelector('meta[name="description"]').content;
-        var url = location.href.split('#')[0];
-        if (navigator.share) {
-          navigator.share({ title: document.title, text: text, url: url }).catch(function () {});
-        } else if (navigator.clipboard) {
-          navigator.clipboard.writeText(url).then(function () {
-            link.textContent = 'Link kopiert';
-            setTimeout(function () { link.textContent = 'Teilen'; }, 2000);
-          }).catch(function () { prompt('Link kopieren:', url); });
-        } else {
-          prompt('Link kopieren:', url);
-        }
-      }
+      $('share').onclick = (e) => {
+        const url = location.href.split('#')[0];
+        const text = 'Das Ende der 40er Zone! ' + document.querySelector('meta[name="description"]').content;
+        if (navigator.share) return navigator.share({ title: document.title, text, url }).catch(() => {});
+        if (!navigator.clipboard) return prompt('Link kopieren:', url);
+        navigator.clipboard.writeText(url).then(() => {
+          e.target.textContent = 'Link kopiert';
+          setTimeout(() => { e.target.textContent = 'Teilen'; }, 2000);
+        }, () => prompt('Link kopieren:', url));
+      };
 
-      // Own dialog box instead of the browser's confirm()/prompt(), which some phone browsers suppress.
-      // With wantsName it also shows a text field and hands the entered name to onYes.
-      function ask(question, yesLabel, wantsName, onYes) {
-        if (busy || document.querySelector('.ask')) return;
-        var opener = document.activeElement;
-        var box = document.createElement('div');
-        box.className = 'ask';
-        box.setAttribute('aria-labelledby', 'ask-question');
-        box.setAttribute('role', 'dialog');
-        box.setAttribute('aria-modal', 'true');
-        box.innerHTML = '<form class="ask-box"><p id="ask-question"></p><input type="text" name="name" maxlength="40" autocomplete="given-name" aria-label="Dein Name" placeholder="Dein Name" hidden><div class="ask-buttons"><button type="button" data-no>Abbrechen</button><button type="submit" data-yes></button></div></form>';
-        box.querySelector('p').textContent = question;
-        box.querySelector('[data-yes]').textContent = yesLabel;
-        function close() {
-          document.removeEventListener('keydown', onKey);
-          box.parentNode.removeChild(box);
-          if (opener && opener.focus && document.body.contains(opener)) opener.focus();
-        }
-        function onKey(e) {
-          if (e.key === 'Escape') close();
-          if (e.key !== 'Tab') return;
-          // Keep the keyboard focus inside the box.
-          var stops = [].slice.call(box.querySelectorAll('input:not([hidden]), button'));
-          var first = stops[0], last = stops[stops.length - 1];
-          if (!box.contains(document.activeElement)) { e.preventDefault(); first.focus(); }
-          else if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
-          else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
-        }
-        var input = box.querySelector('input');
-        input.hidden = !wantsName;
-        box.addEventListener('click', function (e) {
-          if (e.target === box || e.target.hasAttribute('data-no')) close();
-        });
-        box.querySelector('form').addEventListener('submit', function (e) {
-          e.preventDefault();
-          var name = input.value.replace(/\s+/g, ' ').trim();
-          if (wantsName && !name) { input.focus(); return; }
-          close();
-          onYes(name);
-        });
-        document.addEventListener('keydown', onKey);
-        document.body.appendChild(box);
-        (wantsName ? input : box.querySelector('[data-yes]')).focus();
-      }
+      // Escape keeps the last returnValue, so read and clear it.
+      const confirmed = (dialog) => { const ok = dialog.returnValue === 'ok'; dialog.returnValue = ''; return ok; };
+      who.onclose = () => {
+        if (!confirmed(who)) return;
+        const name = $('who-name').value.replace(/\s+/g, ' ').trim();
+        document.querySelectorAll('.by').forEach((el) => { el.textContent = name; });
+        sure.showModal();
+      };
+      sure.onclose = () => {
+        if (!confirmed(sure)) return;
+        // Count the arrest in GoatCounter (without the name). Does nothing if GoatCounter is blocked or not loaded.
+        window.goatcounter?.count?.({ path: 'verhaftet', title: 'Verhaftet', event: true });
+        change(invitation, arrested);
+      };
+      $('release').onclick = () => change(arrested, invitation);
 
-      function rand(min, max) { return min + Math.random() * (max - min); }
+      const rand = (min, max) => min + Math.random() * (max - min);
 
-      // Load a photo first so its pieces can be drawn; falls back to photo.jpg if the file is missing.
-      function load(src, done) {
-        var img = new Image();
-        img.onload = function () { done(img); };
-        img.onerror = function () {
-          if (src === 'photo.jpg') done(null);
-          else load('photo.jpg', function (fallback) { if (fallback) fallback.isFallback = true; done(fallback); });
-        };
-        img.src = src;
-      }
-
-      // Replace the photo by a grid of pieces that each show their part of it.
-      function shred(photo) {
-        var el = main.querySelector('.photograph');
-        if (!photo || !el) return [];
-        var box = el.getBoundingClientRect();
-        var cols = 6, rows = 8;
-        var scale = Math.max(box.width / photo.naturalWidth, box.height / photo.naturalHeight);
-        var w = photo.naturalWidth * scale, h = photo.naturalHeight * scale;
-        var offX = (box.width - w) / 2, offY = (box.height - h) / 2;
-        var holder = document.createElement('div');
+      // In the copy, replace the photo by a grid of pieces that each show their part of the page's photo.
+      function shred(page, copy) {
+        const photo = page.querySelector('.photograph'), el = copy.querySelector('.photograph');
+        if (!photo.naturalWidth) return [el]; // not loaded yet: let it fly in one piece
+        const box = el.getBoundingClientRect(), cols = 6, rows = 8;
+        const scale = Math.max(box.width / photo.naturalWidth, box.height / photo.naturalHeight);
+        const w = photo.naturalWidth * scale, h = photo.naturalHeight * scale;
+        const offX = (box.width - w) / 2, offY = (box.height - h) / 2;
+        const holder = document.createElement('div');
         holder.className = 'photograph shreds';
-        var pieces = [];
-        for (var r = 0; r < rows; r++) {
-          for (var c = 0; c < cols; c++) {
-            var piece = document.createElement('div');
-            var x = c * box.width / cols, y = r * box.height / rows;
-            piece.style.cssText = 'left:' + x + 'px;top:' + y + 'px;width:' + (box.width / cols + .5) + 'px;height:' + (box.height / rows + .5) + 'px;' +
-              'background-image:url("' + photo.src + '");background-size:' + w + 'px ' + h + 'px;' +
-              'background-position:' + (offX - x) + 'px ' + (offY - y) + 'px;';
-            holder.appendChild(piece);
+        const pieces = [];
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            const piece = document.createElement('div');
+            const x = c * box.width / cols, y = r * box.height / rows;
+            Object.assign(piece.style, {
+              left: x + 'px', top: y + 'px', width: box.width / cols + .5 + 'px', height: box.height / rows + .5 + 'px',
+              backgroundImage: 'url("' + photo.currentSrc + '")', backgroundSize: w + 'px ' + h + 'px',
+              backgroundPosition: (offX - x) + 'px ' + (offY - y) + 'px'
+            });
+            holder.append(piece);
             pieces.push(piece);
           }
         }
-        el.parentNode.replaceChild(holder, el);
+        el.replaceWith(holder);
         return pieces;
       }
 
-      // Wrap every letter in its own element so it can fly on its own.
-      function splitLetters() {
-        var letters = [], nodes = [];
-        [main.querySelector('h1'), main.querySelector('.details')].forEach(function (root) {
-          var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null, false);
+      // In the copy, wrap every letter in its own element so it can fly on its own.
+      function splitLetters(copy) {
+        const letters = [], nodes = [];
+        copy.querySelectorAll('h1, .details').forEach((root) => {
+          const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
           while (walker.nextNode()) nodes.push(walker.currentNode);
         });
-        nodes.forEach(function (node) {
-          var frag = document.createDocumentFragment();
-          node.textContent.split(/(\s+)/).forEach(function (part) {
-            if (!part) return;
-            if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(part)); return; }
-            var word = document.createElement('span');
+        nodes.forEach((node) => {
+          const parts = node.textContent.split(/(\s+)/).filter(Boolean).map((part) => {
+            if (/^\s+$/.test(part)) return part;
+            const word = document.createElement('span');
             word.className = 'word';
-            part.split('').forEach(function (ch) {
-              var letter = document.createElement('span');
+            for (const ch of part) {
+              const letter = document.createElement('span');
               letter.className = 'letter';
               letter.textContent = ch;
-              word.appendChild(letter);
+              word.append(letter);
               letters.push(letter);
-            });
-            frag.appendChild(word);
+            }
+            return word;
           });
-          node.parentNode.replaceChild(frag, node);
+          node.replaceWith(...parts);
         });
         return letters;
       }
 
-      // Break the visible page into pieces and let them fly apart (out) or back together (in).
-      function fly(photo, direction) {
-        var parts = shred(photo).concat(splitLetters());
-        parts.forEach(function (el) {
-          var away = 'translate(' + rand(-80, 80) + 'vw,' + rand(-80, 80) + 'vh) rotate(' + rand(-540, 540) + 'deg) scale(' + rand(.4, 2) + ')';
-          var frames = [{ transform: 'translate(0,0) rotate(0deg) scale(1)', opacity: 1 }, { transform: away, opacity: 0 }];
+      // Put a copy of the page in its place, break it into pieces and let them fly apart (out) or together (in).
+      // The real pages are never changed; the copy is thrown away afterwards.
+      function fly(page, direction) {
+        const copy = page.cloneNode(true);
+        copy.removeAttribute('id');
+        copy.hidden = false;
+        copy.inert = true;
+        page.after(copy);
+        shred(page, copy).concat(splitLetters(copy)).forEach((el) => {
+          const away = 'translate(' + rand(-80, 80) + 'vw,' + rand(-80, 80) + 'vh) rotate(' + rand(-540, 540) + 'deg) scale(' + rand(.4, 2) + ')';
+          const frames = [{ transform: 'none', opacity: 1 }, { transform: away, opacity: 0 }];
           if (direction === 'in') frames.reverse();
           el.animate(frames, {
             duration: rand(900, 1500), delay: rand(0, 400), fill: 'both',
             easing: direction === 'in' ? 'cubic-bezier(.2,.7,.3,1)' : 'cubic-bezier(.6,0,.9,.4)'
           });
         });
+        return copy;
       }
 
       // Explode the current page, then put the other one together out of the pieces.
-      function change(to) {
+      function change(from, to) {
         if (busy) return;
+        from.hidden = true;
+        if (!document.body.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) { to.hidden = false; return; }
         busy = true;
-        var from = to === 'arrested' ? 'invitation' : 'arrested';
-        var calm = !document.body.animate || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
-        load(pages[from].photo, function (oldPhoto) {
-          load(pages[to].photo, function (newPhoto) {
-            function show() {
-              main.innerHTML = pages[to].html;
-              var el = main.querySelector('.photograph');
-              if (newPhoto) el.src = newPhoto.src;
-              if (newPhoto && newPhoto.isFallback) el.alt = invitationAlt; // describe the photo that is actually shown
-              var by = main.querySelector('.by');
-              if (by) by.textContent = arrestedBy;
-            }
-            if (calm) { show(); busy = false; return; }
-            window.scrollTo(0, 0);
-            document.documentElement.classList.add('flying');
-            fly(oldPhoto, 'out');
-            setTimeout(function () {
-              show();
-              fly(newPhoto, 'in');
-              setTimeout(function () {
-                show();
-                document.documentElement.classList.remove('flying');
-                busy = false;
-              }, 2000);
-            }, 2000);
-          });
-        });
+        scrollTo(0, 0);
+        document.documentElement.classList.add('flying');
+        let copy = fly(from, 'out');
+        setTimeout(() => {
+          copy.remove();
+          copy = fly(to, 'in');
+          setTimeout(() => {
+            copy.remove();
+            to.hidden = false;
+            document.documentElement.classList.remove('flying');
+            busy = false;
+          }, 2000);
+        }, 2000);
       }
     })();
   </script>
