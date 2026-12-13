@@ -87,6 +87,7 @@
         if (styleMenu.value) document.documentElement.setAttribute('data-theme', styleMenu.value);
         else document.documentElement.removeAttribute('data-theme');
         try { localStorage.setItem('style', styleMenu.value); } catch (e) {}
+        ascii();
       });
 
       // One click handler for all links, so they keep working after the page is rebuilt.
@@ -180,6 +181,8 @@
 
       // Replace the photo by a grid of pieces that each show their part of it.
       function shred(photo) {
+        var art = main.querySelector('.ascii');
+        if (art) return [].slice.call(art.children); // text styles: the lines of the ASCII picture fly instead
         var el = main.querySelector('.photograph');
         if (!photo || !el) return [];
         var box = el.getBoundingClientRect();
@@ -247,6 +250,72 @@
         });
       }
 
+      // Styles that set --photo-ascii: 1 in themes.css show the photo as ASCII art.
+      // The picture is drawn small on a canvas and every pixel becomes a character by its brightness.
+      var ASCII_COLS = 64;
+      var ASCII_RAMP = ' .:-=+*#%@';
+      function ascii(loaded) {
+        var root = document.documentElement;
+        var img = main.querySelector('img.photograph');
+        var old = main.querySelector('.ascii');
+        if (old) old.parentNode.removeChild(old);
+        root.classList.remove('has-ascii');
+        if (!img || getComputedStyle(root).getPropertyValue('--photo-ascii').trim() !== '1') return;
+        var source = loaded || img;
+        if (!source.complete || !source.naturalWidth) { img.addEventListener('load', function () { ascii(); }, { once: true }); return; }
+        try {
+          var pre = document.createElement('pre');
+          pre.className = 'ascii';
+          pre.setAttribute('role', 'img');
+          pre.setAttribute('aria-label', img.alt);
+          img.parentNode.insertBefore(pre, img.nextSibling);
+          // How wide is one character of this font, relative to its height?
+          var probe = document.createElement('span');
+          probe.textContent = '@@@@@@@@@@';
+          probe.style.display = 'inline-block';
+          pre.appendChild(probe);
+          pre.style.fontSize = '100px';
+          var ratio = probe.getBoundingClientRect().width / 1000;
+          pre.removeChild(probe);
+          pre.style.fontSize = '';
+          pre.setAttribute('data-ratio', ratio);
+          var rows = Math.round(ASCII_COLS * ratio * 5 / 4); // same 4:5 shape as the photo
+          var canvas = document.createElement('canvas');
+          canvas.width = ASCII_COLS;
+          canvas.height = rows;
+          // Centre-crop the photo to 4:5, as the page does.
+          var sw = Math.min(source.naturalWidth, source.naturalHeight * 4 / 5), sh = sw * 5 / 4;
+          var ctx = canvas.getContext('2d');
+          ctx.drawImage(source, (source.naturalWidth - sw) / 2, (source.naturalHeight - sh) / 2, sw, sh, 0, 0, ASCII_COLS, rows);
+          var data = ctx.getImageData(0, 0, ASCII_COLS, rows).data;
+          for (var y = 0; y < rows; y++) {
+            var line = '';
+            for (var x = 0; x < ASCII_COLS; x++) {
+              var i = (y * ASCII_COLS + x) * 4;
+              var light = (data[i] * .299 + data[i + 1] * .587 + data[i + 2] * .114) / 255;
+              line += ASCII_RAMP.charAt(Math.min(ASCII_RAMP.length - 1, Math.floor(light * ASCII_RAMP.length)));
+            }
+            var row = document.createElement('span');
+            row.textContent = line;
+            pre.appendChild(row);
+          }
+          root.classList.add('has-ascii');
+          fitAscii();
+        } catch (e) {
+          // The browser would not let us read the picture: keep the normal photo.
+          var broken = main.querySelector('.ascii');
+          if (broken) broken.parentNode.removeChild(broken);
+        }
+      }
+      // Scale the characters so that one line is exactly as wide as the page column.
+      function fitAscii() {
+        var pre = main.querySelector('.ascii');
+        if (!pre) return;
+        pre.style.fontSize = (pre.parentNode.getBoundingClientRect().width - parseFloat(getComputedStyle(pre.parentNode).paddingLeft) - parseFloat(getComputedStyle(pre.parentNode).paddingRight)) / (ASCII_COLS * parseFloat(pre.getAttribute('data-ratio'))) + 'px';
+      }
+      window.addEventListener('resize', fitAscii);
+      ascii();
+
       // Explode the current page, then put the other one together out of the pieces.
       function change(to) {
         if (busy) return;
@@ -262,6 +331,7 @@
               if (newPhoto && newPhoto.isFallback) el.alt = invitationAlt; // describe the photo that is actually shown
               var by = main.querySelector('.by');
               if (by) by.textContent = arrestedBy;
+              ascii(newPhoto);
             }
             if (calm) { show(); busy = false; return; }
             window.scrollTo(0, 0);

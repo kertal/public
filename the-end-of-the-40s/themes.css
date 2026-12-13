@@ -13,6 +13,8 @@
   --detail-font: 'Perfect DOS VGA 437', 'Lucida Console', 'Courier New', monospace;
   --headline-size: clamp(16px, 4.8vw, 40px);
   --photo-filter: grayscale(100%) contrast(1.3);
+  --photo-ascii: 1; /* show the photo as ASCII art */
+  --ascii-color: #ffffff;
 }
 [data-theme="pascal"] body::before {
   content: "\2261  File  Edit  Search  Run  Compile  Debug  Options  Window  Help";
@@ -186,6 +188,7 @@
   --detail-font: Menlo, Consolas, 'DejaVu Sans Mono', 'Courier New', monospace;
   --headline-size: clamp(14px, 4.4vw, 36px);
   --photo-filter: grayscale(100%) sepia(100%) hue-rotate(75deg) saturate(4) brightness(.8) contrast(1.3);
+  --photo-ascii: 1; /* show the photo as ASCII art */
 }
 [data-theme="terminal"] body::after {
   content: "";

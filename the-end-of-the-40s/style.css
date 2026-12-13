@@ -132,3 +132,17 @@ h1 {
   font: inherit;
 }
 .invitation { padding-bottom: clamp(16px, 3vw, 32px); }
+/* ASCII-art version of the photo, used by styles that set --photo-ascii: 1 (see themes.css). */
+.has-ascii img.photograph { display: none; }
+.ascii {
+  margin: 0;
+  overflow: hidden;
+  color: var(--ascii-color, var(--ink));
+  font-family: var(--detail-font);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0;
+  text-transform: none;
+  white-space: pre;
+}
+.ascii span { display: block; }
