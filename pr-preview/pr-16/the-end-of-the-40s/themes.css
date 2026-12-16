@@ -1,6 +1,6 @@
 /* Retro styles. The page picks one with <html data-theme="...">; without it the default look in style.css applies.
    Each block only changes variables and a few decorations, so a new style is one more block here
-   plus one <option> in the "Stil" menu in index.html. No external fonts or images. */
+   plus its name in STYLES in script.js and in the list in index.html's <head>. No external fonts or images. */
 
 /* ---------- Turbo Pascal / DOS ---------- */
 [data-theme="pascal"] {
@@ -160,8 +160,7 @@
 [data-theme="win95"] h1 { font-weight: 700; letter-spacing: -.02em; line-height: 1.1; }
 [data-theme="win95"] .details { letter-spacing: 0; }
 [data-theme="win95"] .actions :is(a, button),
-[data-theme="win95"] .ask-buttons button,
-[data-theme="win95"] .styles select {
+[data-theme="win95"] .ask-buttons button {
   display: inline-block;
   padding: 3px 10px;
   background: #c0c0c0;
@@ -175,7 +174,6 @@
 [data-theme="win95"] .ask { border: 2px solid; border-color: #ffffff #000000 #000000 #ffffff; }
 [data-theme="win95"] .ask::before { content: "Frage"; display: block; margin: -22px -22px 16px; padding: 3px 6px; background: #000080; color: #ffffff; font-weight: 700; font-size: 13px; }
 [data-theme="win95"] .ask input { background: #ffffff; border: 2px solid; border-color: #808080 #ffffff #ffffff #808080; }
-[data-theme="win95"] .styles { color: #ffffff; }
 
 /* ---------- Terminal ---------- */
 [data-theme="terminal"] {

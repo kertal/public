@@ -211,25 +211,6 @@ h1 {
 .credits dt { font-weight: 700; }
 .credits dd { margin: 0 0 12px; }
 .credits-note { font-size: 14px; color: var(--muted); }
-/* "Stil" menu below the pages; the styles themselves are in themes.css. */
-.styles {
-  width: min(calc(100% - 2 * var(--gutter)), var(--max-width));
-  margin: 0 auto;
-  padding-bottom: clamp(24px, 5vw, 48px);
-  font: 400 clamp(12px, 1.7vw, 15px)/1.8 var(--detail-font);
-  letter-spacing: .045em;
-  color: var(--muted);
-}
-.styles select {
-  margin-left: .5em;
-  padding: 4px 8px;
-  border: 1px solid currentColor;
-  border-radius: 0;
-  background: var(--paper);
-  color: var(--ink);
-  font: inherit;
-}
-.page { padding-bottom: clamp(16px, 3vw, 32px); }
 /* ASCII-art version of a photo, for styles that set --photo-ascii: 1 (see themes.css); script.js writes it.
    One line is ASCII_COLS characters wide; the font size makes that exactly the page's width (100cqi). */
 .has-ascii img.photograph { display: none; }

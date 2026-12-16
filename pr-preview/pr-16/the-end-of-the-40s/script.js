@@ -26,14 +26,16 @@
   document.getElementById('play').addEventListener('click', () => changePage(invitation, game));
   document.getElementById('game-back').addEventListener('click', () => changePage(game, invitation));
 
-  // "Stil" menu: switches the look by setting data-theme on <html> (themes.css does the rest) and remembers the choice.
-  const styleMenu = document.getElementById('style');
-  styleMenu.value = document.documentElement.dataset.theme ?? '';
-  styleMenu.addEventListener('change', () => {
-    if (styleMenu.value) document.documentElement.dataset.theme = styleMenu.value;
-    else delete document.documentElement.dataset.theme;
+  // "Verhunzen": each click switches to the next retro style by setting data-theme on <html>
+  // (themes.css does the rest), after the last one back to the normal look. The choice is remembered.
+  const STYLES = ['', 'pascal', 'nes', 'winamp', 'win95', 'terminal']; // '' is the normal look
+  document.getElementById('style').addEventListener('click', () => {
+    const root = document.documentElement;
+    const next = STYLES[(STYLES.indexOf(root.dataset.theme ?? '') + 1) % STYLES.length];
+    if (next) root.dataset.theme = next;
+    else delete root.dataset.theme;
     try {
-      localStorage.setItem('style', styleMenu.value);
+      localStorage.setItem('style', next);
     } catch {
       // Private browsing may refuse; the style then just is not remembered.
     }
@@ -51,7 +53,7 @@
     for (const old of document.querySelectorAll('.ascii')) old.remove();
     root.classList.remove('has-ascii');
     if (getComputedStyle(root).getPropertyValue('--photo-ascii').trim() !== '1') return;
-    const style = styleMenu.value;
+    const style = root.dataset.theme;
     try {
       // How wide is one character of this style's font, relative to its height?
       const probe = document.createElement('pre');
@@ -65,7 +67,7 @@
       for (const photo of document.querySelectorAll('img.photograph')) {
         if (!photo.complete || !photo.naturalWidth) {
           // Not loaded yet: try again when it is, unless the style has changed meanwhile.
-          photo.addEventListener('load', () => { if (styleMenu.value === style) drawAsciiPhotos(); }, { once: true });
+          photo.addEventListener('load', () => { if (root.dataset.theme === style) drawAsciiPhotos(); }, { once: true });
           continue;
         }
         const art = document.createElement('pre');
