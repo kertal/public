@@ -213,7 +213,7 @@ h1 {
 .credits-note { font-size: 14px; color: var(--muted); }
 /* ASCII-art version of a photo, for styles that set --photo-ascii: 1 (see themes.css); script.js writes it.
    One line is ASCII_COLS characters wide; the font size makes that exactly the page's width (100cqi). */
-.has-ascii img.photograph { display: none; }
+img.photograph:has(+ .ascii) { display: none; } /* a photo is hidden only once its ASCII version exists */
 .ascii {
   margin: 0;
   overflow: hidden;
@@ -227,4 +227,5 @@ h1 {
   white-space: pre;
 }
 .ascii span { display: block; }
+.flying .ascii { overflow: visible; } /* let the lines fly across the whole page */
 .photograph[hidden] + .ascii { display: none; } /* while the countdown is shown */
