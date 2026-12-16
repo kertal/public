@@ -51,7 +51,6 @@
   function drawAsciiPhotos() {
     const root = document.documentElement;
     for (const old of document.querySelectorAll('.ascii')) old.remove();
-    root.classList.remove('has-ascii');
     if (getComputedStyle(root).getPropertyValue('--photo-ascii').trim() !== '1') return;
     const style = root.dataset.theme;
     try {
@@ -82,7 +81,6 @@
         }));
         photo.after(art);
       }
-      root.classList.add('has-ascii');
     } catch {
       // The browser would not let us read a picture (e.g. the page opened straight from disk): keep the photos.
       for (const art of document.querySelectorAll('.ascii')) art.remove();
