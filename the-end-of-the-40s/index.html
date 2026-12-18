@@ -22,6 +22,17 @@
   <meta property="og:locale" content="de_AT">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="style.css">
+  <!-- Retro styles, stepped through with the "Verhunzen" link. -->
+  <link rel="stylesheet" href="themes.css">
+  <script>
+    // Apply the style chosen earlier (or ?style=... in the address) before the page is drawn.
+    (function () {
+      var names = ['pascal', 'nes', 'winamp', 'win95', 'terminal'];
+      var wanted = (location.search.match(/[?&]style=([a-z0-9]+)/) || [])[1];
+      try { wanted = wanted || localStorage.getItem('style'); } catch (e) {}
+      if (names.indexOf(wanted) !== -1) document.documentElement.setAttribute('data-theme', wanted);
+    })();
+  </script>
   <script defer src="script.js"></script>
   <script defer src="game.js"></script>
   <!-- GoatCounter: counts page views; each arrest as the events "verhaftet" and "verhaftet von <name>", a cancelled one as "fast verhaftet von <name>" (the name typed into the first question); each game round as "spiel gestartet", then "level-50" and "gewonnen nach <n> Sekunden", or "spiel verloren". -->
@@ -43,8 +54,8 @@
     <h1>Das Ende der 40er Zone!</h1>
     <div class="details">
       <p>Auf in die 50er! Mit Habibis, Haweras und Familia! Geburtstagsbrunch am <time datetime="2027-01-10T12:00:00+01:00">10.01.2027 ab 12 Uhr</time> im <a href="https://habibi.at/">Habibi &amp; Hawara</a>, <a href="https://www.google.com/maps/search/?api=1&amp;query=Habibi+%26+Hawara%2C+Platz+der+Sozialen+Sicherheit+1%2C+1030+Wien">Platz der Sozialen Sicherheit 1, 1030 Wien (Karte)</a>. Matthias freut sich auf euer Kommen! Tel. <a href="tel:+436766713748">0676 6713748</a>, <a href="mailto:ankertal@gmail.com">ankertal@gmail.com</a></p>
-      <!-- Calendar download, share, arrest and game. event.ics holds the calendar entry (12–18 Uhr); "Verhaften" asks two questions, then the page explodes and reassembles as the arrest notice below; "Spielen" does the same with the game page; "Countdown" swaps the photo for the milliseconds left until the brunch; "Credits" opens the credits box at the end. -->
-      <p class="actions"><a href="event.ics" download="das-ende-der-40er-zone.ics">Termin speichern</a><span aria-hidden="true"> · </span><button type="button" id="share">Teilen</button><span aria-hidden="true"> · </span><button type="button" class="alert" commandfor="who" command="show-modal">Verhaften</button><span aria-hidden="true"> · </span><button type="button" class="alert" id="play">Spielen</button><span aria-hidden="true"> · </span><button type="button" id="countdown-link" aria-controls="countdown" aria-expanded="false">Countdown</button><span aria-hidden="true"> · </span><button type="button" commandfor="credits" command="show-modal" lang="en">Credits</button></p>
+      <!-- Calendar download, share, arrest and game. event.ics holds the calendar entry (12–18 Uhr); "Verhaften" asks two questions, then the page explodes and reassembles as the arrest notice below; "Spielen" does the same with the game page; "Countdown" swaps the photo for the milliseconds left until the brunch; "Verhunzen" switches to the next retro style from themes.css (and after the last one back to the normal look); "Credits" opens the credits box at the end. -->
+      <p class="actions"><a href="event.ics" download="das-ende-der-40er-zone.ics">Termin speichern</a><span aria-hidden="true"> · </span><button type="button" id="share">Teilen</button><span aria-hidden="true"> · </span><button type="button" class="alert" commandfor="who" command="show-modal">Verhaften</button><span aria-hidden="true"> · </span><button type="button" class="alert" id="play">Spielen</button><span aria-hidden="true"> · </span><button type="button" id="countdown-link" aria-controls="countdown" aria-expanded="false">Countdown</button><span aria-hidden="true"> · </span><button type="button" id="style">Verhunzen</button><span aria-hidden="true"> · </span><button type="button" commandfor="credits" command="show-modal" lang="en">Credits</button></p>
     </div>
   </article>
   <!-- The arrest notice, shown instead of the invitation after "Verhaften". .by gets the name typed into the first question. -->
