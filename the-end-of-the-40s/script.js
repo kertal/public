@@ -26,6 +26,92 @@
   document.getElementById('play').addEventListener('click', () => changePage(invitation, game));
   document.getElementById('game-back').addEventListener('click', () => changePage(game, invitation));
 
+  // "Verhunzen": each click switches to the next retro style by setting data-theme on <html>
+  // (themes.css does the rest), after the last one back to the normal look. The choice is remembered.
+  const STYLES = ['', 'pascal', 'nes', 'winamp', 'win95', 'terminal']; // '' is the normal look
+  document.getElementById('style').addEventListener('click', () => {
+    const root = document.documentElement;
+    const next = STYLES[(STYLES.indexOf(root.dataset.theme ?? '') + 1) % STYLES.length];
+    if (next) root.dataset.theme = next;
+    else delete root.dataset.theme;
+    try {
+      localStorage.setItem('style', next);
+    } catch {
+      // Private browsing may refuse; the style then just is not remembered.
+    }
+    drawAsciiPhotos();
+  });
+
+  // Styles that set --photo-ascii: 1 in themes.css show the photos as ASCII art:
+  // each photo is drawn small on a canvas and every pixel becomes a character by its brightness.
+  const ASCII_COLUMNS = 64;
+  const ASCII_RAMP = ' .:-=+*#%@'; // dark to bright
+  const PHOTO_RATIO = 4 / 5; // as --photo-ratio in style.css
+
+  function drawAsciiPhotos() {
+    const root = document.documentElement;
+    for (const old of document.querySelectorAll('.ascii')) old.remove();
+    if (getComputedStyle(root).getPropertyValue('--photo-ascii').trim() !== '1') return;
+    const style = root.dataset.theme;
+    try {
+      // How wide is one character of this style's font, relative to its height?
+      const probe = document.createElement('pre');
+      probe.className = 'ascii';
+      probe.style.cssText = 'position:absolute;visibility:hidden;font-size:100px';
+      probe.textContent = '@'.repeat(10);
+      document.body.append(probe);
+      const characterWidth = probe.getBoundingClientRect().width / 1000;
+      probe.remove();
+      const rows = Math.round(ASCII_COLUMNS * characterWidth / PHOTO_RATIO);
+      for (const photo of document.querySelectorAll('img.photograph')) {
+        if (!photo.complete || !photo.naturalWidth) {
+          // Not loaded yet: try again when it is, unless the style has changed meanwhile.
+          photo.addEventListener('load', () => { if (root.dataset.theme === style) drawAsciiPhotos(); }, { once: true });
+          continue;
+        }
+        const art = document.createElement('pre');
+        art.className = 'ascii';
+        art.role = 'img';
+        art.ariaLabel = photo.alt;
+        art.style.setProperty('--ascii-line-em', ASCII_COLUMNS * characterWidth);
+        art.append(...asciiLines(photo, rows).map((line) => {
+          const row = document.createElement('span');
+          row.textContent = line;
+          return row;
+        }));
+        photo.after(art);
+      }
+    } catch {
+      // The browser would not let us read a picture (e.g. the page opened straight from disk): keep the photos.
+      for (const art of document.querySelectorAll('.ascii')) art.remove();
+    }
+  }
+
+  // The photo, centre-cropped to the page's photo shape, as lines of characters.
+  function asciiLines(photo, rows) {
+    const canvas = document.createElement('canvas');
+    canvas.width = ASCII_COLUMNS;
+    canvas.height = rows;
+    const width = Math.min(photo.naturalWidth, photo.naturalHeight * PHOTO_RATIO);
+    const height = width / PHOTO_RATIO;
+    const context = canvas.getContext('2d');
+    context.drawImage(photo, (photo.naturalWidth - width) / 2, (photo.naturalHeight - height) / 2, width, height, 0, 0, ASCII_COLUMNS, rows);
+    const pixels = context.getImageData(0, 0, ASCII_COLUMNS, rows).data;
+    const lines = [];
+    for (let y = 0; y < rows; y++) {
+      let line = '';
+      for (let x = 0; x < ASCII_COLUMNS; x++) {
+        const i = (y * ASCII_COLUMNS + x) * 4;
+        const brightness = (pixels[i] * 0.299 + pixels[i + 1] * 0.587 + pixels[i + 2] * 0.114) / 255;
+        line += ASCII_RAMP[Math.min(ASCII_RAMP.length - 1, Math.floor(brightness * ASCII_RAMP.length))];
+      }
+      lines.push(line);
+    }
+    return lines;
+  }
+
+  drawAsciiPhotos();
+
   // "Countdown": swaps the photo for the time left until the brunch, in milliseconds;
   // "Umrechnen" steps through other units (COUNTDOWN_UNITS) and back. The link again brings the photo back.
   const photo = invitation.querySelector('.photograph');
@@ -165,6 +251,8 @@
 
   // In the copy, replace the photo by a grid of pieces that each show their part of it.
   function shredPhoto(page, copy) {
+    const art = copy.querySelector('.ascii');
+    if (art) return [...art.children]; // ASCII styles: the lines of the picture fly instead
     const photo = page.querySelector('.photograph');
     const placeholder = copy.querySelector('.photograph');
     if (!photo.naturalWidth) return [placeholder]; // not loaded yet: it flies in one piece
